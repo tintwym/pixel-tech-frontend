@@ -50,21 +50,22 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
     ? 'text-white/80 hover:text-white'
     : 'text-[#0f172a]/55 hover:text-[#0f172a] dark:text-white/60 dark:hover:text-white';
   const desktopOverlay = isDark
-    ? 'bg-linear-to-t from-black/75 via-black/20 to-black/30'
-    : 'bg-linear-to-t from-white/70 via-transparent to-transparent';
+    ? 'bg-linear-to-t from-black/70 via-black/15 to-transparent'
+    : 'bg-linear-to-t from-[#f4f6f8]/80 via-transparent to-transparent';
 
+  /** Keep product subject smaller in frame — cover crops too aggressively at full size. */
   const desktopFocal =
     slide.id === 'iphone-duo'
-      ? 'object-[center_28%]'
+      ? 'object-[center_32%]'
       : slide.id === 'macbook-pro-m6'
-        ? 'object-[center_62%]'
-        : 'object-[center_40%]';
+        ? 'object-[center_55%]'
+        : 'object-center';
 
   const mobileFocal =
     slide.id === 'iphone-duo'
-      ? 'object-[center_40%]'
+      ? 'object-[center_42%]'
       : slide.id === 'macbook-pro-m6'
-        ? 'object-[center_48%]'
+        ? 'object-[center_50%]'
         : 'object-center';
 
   return (
@@ -79,27 +80,30 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}
     >
+      {/* Desktop: scaled-down product plane so the device doesn’t dominate the viewport */}
       <div className="pointer-events-none absolute inset-0 z-0 hidden sm:block">
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.img
-            key={`desk-${slide.id}`}
-            src={slide.imageUrl}
-            alt=""
-            aria-hidden
-            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
-            transition={{ duration: reduceMotion ? 0.2 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute inset-0 h-full w-full object-cover ${desktopFocal}`}
-            fetchPriority={index === 0 ? 'high' : 'auto'}
-            draggable={false}
-          />
-        </AnimatePresence>
+        <div className="absolute inset-0 flex items-end justify-center sm:items-center lg:justify-end lg:pr-[4%]">
+          <AnimatePresence mode="sync" initial={false}>
+            <motion.img
+              key={`desk-${slide.id}`}
+              src={slide.imageUrl}
+              alt=""
+              aria-hidden
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.2 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className={`h-[72%] max-h-[480px] w-auto max-w-[min(52vw,640px)] object-contain ${desktopFocal} lg:h-[76%] lg:max-h-[520px]`}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              draggable={false}
+            />
+          </AnimatePresence>
+        </div>
         <div className={`absolute inset-0 ${desktopOverlay}`} aria-hidden />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:min-h-[56vh] lg:min-h-[62vh] sm:justify-end">
-        <div className="flex flex-col sm:pb-16 sm:pt-20 lg:pb-20">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:min-h-[48vh] lg:min-h-[52vh] sm:justify-end">
+        <div className="flex flex-col sm:pb-14 sm:pt-16 lg:pb-16">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${slide.id}-copy`}
@@ -146,11 +150,11 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
             </motion.div>
           </AnimatePresence>
 
-          <div className="relative mt-4 w-full sm:hidden">
+          <div className="relative mt-3 w-full sm:hidden">
             <div
-              className={`relative mx-auto w-[84%] max-w-[320px] overflow-hidden rounded-xl ${
+              className={`relative mx-auto w-[68%] max-w-[260px] overflow-hidden rounded-xl ${
                 isDark ? 'bg-black' : 'bg-mist dark:bg-[#0B1220]'
-              } aspect-[5/4]`}
+              } aspect-[4/3]`}
             >
               <AnimatePresence mode="sync" initial={false}>
                 <motion.img
