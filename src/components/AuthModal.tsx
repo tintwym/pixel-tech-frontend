@@ -35,7 +35,7 @@ export default function AuthModal({
     <div className="fixed inset-0 z-100 flex items-end justify-center sm:items-center p-0 sm:p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer"
+        className="absolute inset-0 bg-black/45 cursor-pointer"
         aria-label="Close sign in"
         onClick={onClose}
       />
@@ -44,33 +44,33 @@ export default function AuthModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[#0284c7]/15 bg-mist shadow-2xl dark:border-white/10 dark:bg-[#0B1220] sm:rounded-3xl"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 12 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+        className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-black/[0.06] bg-mist shadow-market dark:border-white/[0.08] dark:bg-[#0B1220] sm:rounded-xl"
       >
-        <div className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full bg-sky-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-10 bottom-0 h-40 w-40 rounded-full bg-sky-500/10 blur-3xl" />
-
         <div className="relative flex items-start justify-between gap-3 px-5 pt-5 pb-2">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-sky-500/30 to-sky-500/5">
-              <Cpu className="h-5 w-5 text-sky-500" aria-hidden />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0284c7] text-white">
+              <Cpu className="h-4.5 w-4.5" aria-hidden />
             </div>
             <div>
-              <p id="auth-modal-title" className="font-display text-2xl font-semibold text-slate-900 dark:text-white">
+              <p
+                id="auth-modal-title"
+                className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5]"
+              >
                 Pixel Tech
               </p>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-400">
-                Premium electronics
+              <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#64748b] dark:text-[#8a9eb0]">
+                Yangon
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-[#94a3b8] hover:bg-black/[0.04] hover:text-[#0f172a] dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

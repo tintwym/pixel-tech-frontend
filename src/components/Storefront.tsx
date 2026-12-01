@@ -923,7 +923,7 @@ export default function Storefront() {
         </section>
       )}
 
-      <main className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10 pb-24 sm:pb-20">
+      <main className="max-w-7xl mx-auto px-4 pt-8 sm:pt-12 pb-24 sm:pb-24">
         <QuickReorder
           products={products}
           purchaseCounts={purchaseCounts}

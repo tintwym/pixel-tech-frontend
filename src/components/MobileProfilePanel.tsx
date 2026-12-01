@@ -20,6 +20,13 @@ import type { DeliveryAddress, PaymentMethod, UserProfile } from '@/types';
 import { DELIVERY_ZONES } from '@/data/products';
 import Select from '@/components/Select';
 import { validateEmail, validateFullName } from '@/lib/authValidation';
+import {
+  cardDigitsOnly,
+  formatCardExpiryInput,
+  formatCardNumberInput,
+  validateManualPayment,
+  hasFieldErrors,
+} from '@/lib/checkoutValidation';
 
 type AccordionId = 'account' | 'addresses' | 'payments' | null;
 
@@ -126,6 +133,7 @@ export default function MobileProfilePanel({
     type: 'kbzpay' as PaymentMethod['type'],
     accountName: '',
     accountNumber: '',
+    cardExpiry: '',
   });
 
   useEffect(() => {
@@ -207,26 +215,56 @@ export default function MobileProfilePanel({
 
   const handleAddPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPayment.accountName || !newPayment.accountNumber) {
-      onAddToast('Incomplete Fields', 'Please enter account holder name and details.', 'warning');
-      return;
+    if (newPayment.type === 'mpu') {
+      const errors = validateManualPayment(
+        {
+          type: 'mpu',
+          accountName: newPayment.accountName,
+          accountNumber: newPayment.accountNumber,
+          cardExpiry: newPayment.cardExpiry,
+        },
+        { requireCvv: false }
+      );
+      if (hasFieldErrors(errors)) {
+        onAddToast(
+          'Check MPU details',
+          errors.accountNumber || errors.cardExpiry || errors.accountName || 'Fix the card fields.',
+          'warning'
+        );
+        return;
+      }
+      const digits = cardDigitsOnly(newPayment.accountNumber);
+      const created: PaymentMethod = {
+        id: 'pay_' + Date.now(),
+        type: 'mpu',
+        accountName: newPayment.accountName.trim(),
+        accountNumber: `••••${digits.slice(-4)}`,
+        maskedCardNumber: `•••• •••• •••• ${digits.slice(-4)}`,
+        cardExpiry: newPayment.cardExpiry,
+        isDefault: profile.paymentMethods.length === 0,
+      };
+      onUpdateProfile({
+        ...profile,
+        paymentMethods: [...profile.paymentMethods, created],
+      });
+    } else {
+      if (!newPayment.accountName || !newPayment.accountNumber) {
+        onAddToast('Incomplete Fields', 'Please enter account holder name and details.', 'warning');
+        return;
+      }
+      const created: PaymentMethod = {
+        id: 'pay_' + Date.now(),
+        type: newPayment.type,
+        accountName: newPayment.accountName,
+        accountNumber: newPayment.accountNumber,
+        isDefault: profile.paymentMethods.length === 0,
+      };
+      onUpdateProfile({
+        ...profile,
+        paymentMethods: [...profile.paymentMethods, created],
+      });
     }
-    const created: PaymentMethod = {
-      id: 'pay_' + Date.now(),
-      type: newPayment.type,
-      accountName: newPayment.accountName,
-      accountNumber: newPayment.accountNumber,
-      isDefault: profile.paymentMethods.length === 0,
-      maskedCardNumber:
-        newPayment.type === 'mpu'
-          ? `•••• •••• •••• ${newPayment.accountNumber.slice(-4)}`
-          : undefined,
-    };
-    onUpdateProfile({
-      ...profile,
-      paymentMethods: [...profile.paymentMethods, created],
-    });
-    setNewPayment({ type: 'kbzpay', accountName: '', accountNumber: '' });
+    setNewPayment({ type: 'kbzpay', accountName: '', accountNumber: '', cardExpiry: '' });
     setShowAddPayment(false);
     onAddToast('Payment Method Saved', 'Payment configuration linked successfully.', 'success');
   };
@@ -298,7 +336,7 @@ export default function MobileProfilePanel({
               {themePref === 'system' ? (
                 <Monitor className="w-4 h-4 text-[#0284c7]" />
               ) : isDarkMode ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-[#0284c7]" />
               ) : (
                 <Moon className="w-4 h-4 text-[#64748b]" />
               )}
@@ -381,7 +419,7 @@ export default function MobileProfilePanel({
             </div>
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#0284c7] py-2.5 text-sm font-semibold text-white cursor-pointer hover:bg-[#0ea5e9]"
+              className="w-full rounded-xl bg-[#0284c7] py-2.5 text-sm font-semibold text-white cursor-pointer hover:bg-[#0369a1]"
             >
               Save changes
             </button>
@@ -510,7 +548,7 @@ export default function MobileProfilePanel({
                   )}
                   {addr.isDefault && (
                     <p className="mt-2 flex items-center gap-1 text-xs text-[#64748b]">
-                      <CheckCircle2 className="w-3 h-3 text-sky-500" /> Active default
+                      <CheckCircle2 className="w-3 h-3 text-[#0284c7]" /> Active default
                     </p>
                   )}
                 </div>
@@ -549,7 +587,14 @@ export default function MobileProfilePanel({
               <Select
                 size="sm"
                 value={newPayment.type}
-                onChange={(type) => setNewPayment({ ...newPayment, type })}
+                onChange={(type) =>
+                  setNewPayment({
+                    ...newPayment,
+                    type,
+                    accountNumber: '',
+                    cardExpiry: '',
+                  })
+                }
                 options={PAYMENT_PROVIDERS}
                 className="w-full"
               />
@@ -562,11 +607,37 @@ export default function MobileProfilePanel({
               />
               <input
                 required
-                placeholder="Account / phone / card number"
+                inputMode={newPayment.type === 'mpu' ? 'numeric' : undefined}
+                placeholder={
+                  newPayment.type === 'mpu' ? '1234 5678 9012 3456' : 'Account / phone number'
+                }
                 value={newPayment.accountNumber}
-                onChange={(e) => setNewPayment({ ...newPayment, accountNumber: e.target.value })}
+                onChange={(e) =>
+                  setNewPayment({
+                    ...newPayment,
+                    accountNumber:
+                      newPayment.type === 'mpu'
+                        ? formatCardNumberInput(e.target.value)
+                        : e.target.value,
+                  })
+                }
                 className={fieldClass()}
               />
+              {newPayment.type === 'mpu' ? (
+                <input
+                  required
+                  inputMode="numeric"
+                  placeholder="Expiry MM/YY"
+                  value={newPayment.cardExpiry}
+                  onChange={(e) =>
+                    setNewPayment({
+                      ...newPayment,
+                      cardExpiry: formatCardExpiryInput(e.target.value),
+                    })
+                  }
+                  className={fieldClass()}
+                />
+              ) : null}
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
@@ -613,6 +684,7 @@ export default function MobileProfilePanel({
                       </p>
                       <p className="mt-0.5 text-xs font-mono text-[#94a3b8]">
                         {pay.maskedCardNumber || pay.accountNumber}
+                        {pay.type === 'mpu' && pay.cardExpiry ? ` · ${pay.cardExpiry}` : ''}
                       </p>
                     </div>
                     <button

@@ -87,7 +87,7 @@ export default function ProfileMenu({
     <div
       id={menuId}
       role="menu"
-      className={`z-60 w-56 rounded-2xl border border-[#0284c7]/15 dark:border-white/10 bg-white dark:bg-[#121a24] shadow-xl py-1.5 ${
+      className={`z-60 w-56 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#121a24] shadow-market py-1.5 ${
         variant === 'mobile'
           ? 'absolute bottom-[calc(100%+0.5rem)] right-0'
           : 'absolute right-0 top-[calc(100%+0.4rem)]'
@@ -133,8 +133,8 @@ export default function ProfileMenu({
           onClick={() => setOpen((v) => !v)}
           className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-colors min-w-12 min-h-11 ${
             active || open
-              ? 'text-sky-500 dark:text-sky-400 font-extrabold'
-              : 'text-slate-500 dark:text-slate-400 hover:text-sky-500'
+              ? 'text-[#0284c7] dark:text-sky-300 font-semibold'
+              : 'text-slate-500 dark:text-slate-400 hover:text-[#0284c7]'
           }`}
         >
           <Avatar name={name} avatarUrl={avatarUrl} sizeClass="w-5 h-5" />
@@ -155,8 +155,8 @@ export default function ProfileMenu({
         aria-controls={menuId}
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-1.5 border border-[#0284c7]/15 dark:border-white/10 p-1 pr-2 rounded-full hover:bg-white/80 dark:hover:bg-[#121a24] transition-colors cursor-pointer ${
-          open || active ? 'bg-white/90 dark:bg-[#121a24] ring-2 ring-[#0284c7]/25' : ''
+        className={`flex items-center gap-1.5 border border-black/[0.08] dark:border-white/10 p-1 pr-2 rounded-lg hover:bg-black/[0.03] dark:hover:bg-[#121a24] transition-colors cursor-pointer ${
+          open || active ? 'bg-white dark:bg-[#121a24] ring-1 ring-[#0284c7]/30' : ''
         }`}
       >
         <Avatar name={name} avatarUrl={avatarUrl} sizeClass="w-7 h-7" />

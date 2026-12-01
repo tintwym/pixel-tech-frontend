@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   X, ShoppingCart, ShieldCheck, MapPin, CreditCard, Lock, ArrowRight, ArrowLeft,
   Coins, Smartphone, HelpCircle, Check, HelpCircle as HelpIcon, Globe, BadgeCheck,
@@ -14,6 +14,9 @@ import { DELIVERY_ZONES } from '@/data/products';
 import {
   AddressFieldErrors,
   PaymentFieldErrors,
+  cardDigitsOnly,
+  formatCardExpiryInput,
+  formatCardNumberInput,
   hasFieldErrors,
   validateCouponCode,
   validateManualAddress,
@@ -88,12 +91,31 @@ export default function CartAndCheckout({
   const [manualPayment, setManualPayment] = useState({
     type: 'mmqr' as PaymentMethod['type'],
     accountName: profile.name,
-    accountNumber: ''
+    accountNumber: '',
+    cardExpiry: '',
   });
+  /** Ephemeral MPU CVV — never persisted to profile / order / localStorage. */
+  const [mpuCvv, setMpuCvv] = useState('');
 
   // MMQR Payment Interaction States
   const [mmqrCopied, setMmqrCopied] = useState(false);
   const [mmqrVerified, setMmqrVerified] = useState(false);
+  const MMQR_SESSION_SECONDS = 10 * 60;
+  const [mmqrSecondsLeft, setMmqrSecondsLeft] = useState(MMQR_SESSION_SECONDS);
+  const [mmqrSessionKey, setMmqrSessionKey] = useState(0);
+
+  const resetMmqrSession = useCallback(() => {
+    setMmqrVerified(false);
+    setMmqrCopied(false);
+    setMmqrSecondsLeft(MMQR_SESSION_SECONDS);
+    setMmqrSessionKey((k) => k + 1);
+  }, [MMQR_SESSION_SECONDS]);
+
+  const mmqrTimerLabel = useMemo(() => {
+    const m = Math.floor(mmqrSecondsLeft / 60);
+    const s = mmqrSecondsLeft % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }, [mmqrSecondsLeft]);
 
   // Coupon state — store resolved promo so FREE_SHIPPING tracks live delivery fee
   const [couponCode, setCouponCode] = useState('');
@@ -154,6 +176,30 @@ export default function CartAndCheckout({
   );
   const grandTotal = Math.max(0, subtotal + deliveryFee - appliedDiscount);
 
+  // Live MMQR countdown
+  useEffect(() => {
+    if (manualPayment.type !== 'mmqr' || selectedPaymentId !== 'manual') return;
+    const id = window.setInterval(() => {
+      setMmqrSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [manualPayment.type, selectedPaymentId, mmqrSessionKey]);
+
+  useEffect(() => {
+    if (mmqrSecondsLeft === 0) setMmqrVerified(false);
+  }, [mmqrSecondsLeft]);
+
+  // Reset MMQR verify / session when amount or payment type changes
+  useEffect(() => {
+    if (manualPayment.type === 'mmqr') {
+      resetMmqrSession();
+    } else {
+      setMmqrVerified(false);
+      setMmqrCopied(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: reset on amount/type only
+  }, [grandTotal, manualPayment.type]);
+
   // Address & Payment Resolver
   const activeAddress = useMemo<DeliveryAddress | null>(() => {
     if (selectedAddressId && selectedAddressId !== 'manual') {
@@ -176,6 +222,29 @@ export default function CartAndCheckout({
     if (selectedPaymentId && selectedPaymentId !== 'manual') {
       return profile.paymentMethods.find(p => p.id === selectedPaymentId) || null;
     }
+    if (manualPayment.type === 'mmqr') {
+      if (!manualPayment.accountNumber) return null;
+      return {
+        id: 'pay_temp',
+        type: 'mmqr',
+        accountName: manualPayment.accountName,
+        accountNumber: manualPayment.accountNumber,
+        isDefault: false,
+      };
+    }
+    if (manualPayment.type === 'mpu') {
+      const digits = cardDigitsOnly(manualPayment.accountNumber);
+      if (!digits) return null;
+      return {
+        id: 'pay_temp',
+        type: 'mpu',
+        accountName: manualPayment.accountName,
+        accountNumber: `••••${digits.slice(-4)}`,
+        isDefault: false,
+        maskedCardNumber: `•••• •••• •••• ${digits.slice(-4)}`,
+        cardExpiry: manualPayment.cardExpiry || undefined,
+      };
+    }
     if (!manualPayment.accountNumber) return null;
     return {
       id: 'pay_temp',
@@ -183,9 +252,6 @@ export default function CartAndCheckout({
       accountName: manualPayment.accountName,
       accountNumber: manualPayment.accountNumber,
       isDefault: false,
-      maskedCardNumber: manualPayment.type === 'mpu'
-        ? `•••• •••• •••• ${manualPayment.accountNumber.slice(-4)}`
-        : undefined
     };
   }, [selectedPaymentId, profile.paymentMethods, manualPayment]);
 
@@ -218,7 +284,7 @@ export default function CartAndCheckout({
     let delayMins = 0;
     let trafficCondition = 'Optimal Clear Flow';
     let trafficTag = 'Fast Dispatch';
-    let trafficBadgeStyle = 'bg-sky-500/10 text-sky-500 border-sky-500/20';
+    let trafficBadgeStyle = 'bg-[#e0f2fe] text-[#0284c7] border-[#0284c7]/20';
 
     if (currentHour >= 7 && currentHour < 10) {
       delayMins = 15;
@@ -239,7 +305,7 @@ export default function CartAndCheckout({
       delayMins = 0;
       trafficCondition = 'Standard Midday Traffic (On Time)';
       trafficTag = 'Optimal Flow';
-      trafficBadgeStyle = 'bg-sky-500/10 text-sky-500 border-sky-500/20';
+      trafficBadgeStyle = 'bg-[#e0f2fe] text-[#0284c7] border-[#0284c7]/20';
     }
 
     const minMins = spec.min + delayMins;
@@ -323,15 +389,26 @@ export default function CartAndCheckout({
       setPaymentErrors({});
       return true;
     }
-    const next = validateManualPayment(manualPayment);
+    const next = validateManualPayment({
+      ...manualPayment,
+      cvv: manualPayment.type === 'mpu' ? mpuCvv : undefined,
+    });
     setPaymentErrors(next);
     if (hasFieldErrors(next)) {
       onAddToast('Check payment details', 'Fix the highlighted payment fields to continue.', 'warning');
       return false;
     }
-    if (manualPayment.type === 'mmqr' && !mmqrVerified) {
-      onAddToast('MMQR required', 'Confirm the MMQR bank scan before continuing.', 'warning');
+    if (manualPayment.type === 'mmqr' && mmqrSecondsLeft <= 0) {
+      onAddToast('MMQR session expired', 'Refresh the demo QR session, then confirm again.', 'warning');
       return false;
+    }
+    if (manualPayment.type === 'mmqr' && !mmqrVerified) {
+      onAddToast('MMQR required', 'Tap “I’ve paid — confirm” after scanning the demo QR.', 'warning');
+      return false;
+    }
+    // Clear ephemeral CVV once MPU validation passes (never leave step with CVV in memory longer than needed)
+    if (manualPayment.type === 'mpu') {
+      setMpuCvv('');
     }
     return true;
   };
@@ -371,7 +448,7 @@ export default function CartAndCheckout({
     }
 
     if (activePayment.type === 'mmqr' && !mmqrVerified) {
-      onAddToast('MMQR required', 'Confirm the MMQR bank scan before paying.', 'warning');
+      onAddToast('MMQR required', 'Confirm the demo MMQR payment before placing the order.', 'warning');
       setCheckoutStep('payment');
       return;
     }
@@ -415,7 +492,7 @@ export default function CartAndCheckout({
         await new Promise(r => setTimeout(r, 800));
         nextBalance = profile.balance - grandTotal;
       } else if (activePayment.type === 'mmqr') {
-        setProcessingStatus('Confirming MMQR inter-bank settlement...');
+        setProcessingStatus('Confirming demo MMQR payment (no bank charge)...');
         await new Promise(r => setTimeout(r, 1000));
       } else {
         // External rails still require explicit user confirmation in this demo
@@ -539,6 +616,7 @@ export default function CartAndCheckout({
     } catch (err) {
       onAddToast('Gateway Rejection', err instanceof Error ? err.message : 'Transaction failed.', 'warning');
     } finally {
+      setMpuCvv('');
       setIsProcessing(false);
     }
   };
@@ -550,16 +628,16 @@ export default function CartAndCheckout({
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="bg-white dark:bg-[#0B1220] w-full max-w-xl h-full flex flex-col overflow-hidden shadow-2xl border-l border-slate-200 dark:border-white/10 font-sans"
+        className="bg-white dark:bg-[#0B1220] w-full max-w-xl h-full flex flex-col overflow-hidden border-l border-black/[0.06] dark:border-white/[0.08] font-sans"
       >
         {/* Header */}
-        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#121a24] shrink-0">
+        <div className="p-3 sm:p-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-mist dark:bg-[#0B1220] shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 pr-1">
-            <ShoppingCart className="w-5 h-5 text-sky-500 shrink-0" />
-            <h3 className="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-white truncate">
-              {checkoutStep === 'cart' ? 'Your Tech Cart' : 'Secured Checkout'}
+            <ShoppingCart className="w-5 h-5 text-[#0284c7] shrink-0" />
+            <h3 className="font-display font-semibold text-base sm:text-lg tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5] truncate">
+              {checkoutStep === 'cart' ? 'Your cart' : 'Checkout'}
             </h3>
-            <span className="text-[11px] sm:text-xs bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs bg-[#e0f2fe] text-[#0284c7] dark:bg-sky-500/15 dark:text-sky-300 font-medium px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap">
               {cart.length} {cart.length === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -588,11 +666,11 @@ export default function CartAndCheckout({
 
         {/* Step Indicator Panel */}
         {checkoutStep !== 'cart' && (
-          <div className="bg-indigo-50/50 dark:bg-[#121a24] p-3 border-b border-slate-100 dark:border-white/10 flex justify-between items-center text-xs shrink-0 font-medium">
+          <div className="bg-mist dark:bg-[#121a24] p-3 border-b border-black/[0.06] dark:border-white/[0.08] flex justify-between items-center text-xs shrink-0 font-medium">
             {[
               { id: 'shipping', label: '1. Shipping' },
               { id: 'payment', label: '2. Billing' },
-              { id: 'confirm', label: '3. Auth' }
+              { id: 'confirm', label: '3. Review' }
             ].map((step, idx) => {
               const active = checkoutStep === step.id;
               const completed =
@@ -601,12 +679,12 @@ export default function CartAndCheckout({
 
               return (
                 <div key={step.id} className="flex items-center gap-1">
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    active ? 'bg-[#0284c7] text-white font-semibold' : completed ? 'bg-sky-500/20 text-sky-400' : 'bg-slate-200 dark:bg-white/10 text-slate-500'
+                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-semibold ${
+                    active ? 'bg-[#0284c7] text-white' : completed ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-slate-200 dark:bg-white/10 text-slate-500'
                   }`}>
                     {completed ? '✓' : idx + 1}
                   </span>
-                  <span className={active ? 'text-sky-500 font-semibold' : 'text-slate-400'}>
+                  <span className={active ? 'text-[#0284c7] font-semibold' : 'text-slate-400'}>
                     {step.label}
                   </span>
                 </div>
@@ -629,7 +707,7 @@ export default function CartAndCheckout({
                   </div>
                   <button
                     onClick={onClose}
-                    className="px-4 py-2 bg-[#0284c7] hover:bg-[#0ea5e9] text-white text-xs font-semibold rounded-lg"
+                    className="px-4 py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-semibold rounded-lg"
                   >
                     Browse Products
                   </button>
@@ -704,7 +782,7 @@ export default function CartAndCheckout({
 
                         {/* Subscription badge details */}
                         {item.isSubscription && (
-                          <div className="bg-sky-500/5 px-2 py-1 rounded-md text-[10px] text-sky-400 font-bold uppercase mt-2 border border-sky-500/10 flex justify-between items-center">
+                          <div className="bg-[#e0f2fe]/40 px-2 py-1 rounded-md text-[10px] text-sky-400 font-bold uppercase mt-2 border border-[#0284c7]/10 flex justify-between items-center">
                             <span>🔁 Subscription: {item.frequency}</span>
                             <span className="text-[9px] lowercase text-slate-400">Cancel or skip anytime</span>
                           </div>
@@ -733,10 +811,10 @@ export default function CartAndCheckout({
 
               {/* Dynamic Expected Delivery Time Feature Card in Step 1 */}
               {cart.length > 0 && (
-                <div className="bg-linear-to-r from-sky-950/20 via-slate-900/40 to-slate-900/40 border border-sky-500/20 rounded-2xl p-4 space-y-3 shadow-xs">
+                <div className="bg-linear-to-r from-sky-950/20 via-slate-900/40 to-slate-900/40 border border-[#0284c7]/20 rounded-2xl p-4 space-y-3 shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 bg-sky-500/10 text-sky-500 dark:text-sky-400 rounded-xl border border-sky-500/20">
+                      <div className="p-2 bg-[#e0f2fe] text-[#0284c7] dark:text-sky-400 rounded-xl border border-[#0284c7]/20">
                         <Timer className="w-4 h-4" />
                       </div>
                       <div>
@@ -754,7 +832,7 @@ export default function CartAndCheckout({
                   <div className="bg-slate-50 dark:bg-black/30 p-3 rounded-xl border border-slate-200/80 dark:border-white/5 grid grid-cols-2 gap-3 items-center">
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400 block">Estimated Arrival Window</span>
-                      <span className="text-sm font-semibold font-mono text-sky-600 dark:text-sky-400 mt-0.5 block">
+                      <span className="text-sm font-semibold font-mono text-[#0284c7] dark:text-sky-400 mt-0.5 block">
                         {estimatedDeliveryInfo.isToday ? estimatedDeliveryInfo.clockRange : estimatedDeliveryInfo.durationRange}
                       </span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block font-mono">
@@ -763,7 +841,7 @@ export default function CartAndCheckout({
                     </div>
                     <div className="border-l border-slate-200 dark:border-white/10 pl-3 space-y-1 text-[11px]">
                       <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                        <MapPin className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />
                         <span className="truncate">{estimatedDeliveryInfo.hub} ({estimatedDeliveryInfo.distanceKm} km)</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
@@ -791,7 +869,7 @@ export default function CartAndCheckout({
                     key={addr.id}
                     className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
                       selectedAddressId === addr.id
-                        ? 'border-sky-500 bg-sky-500/5'
+                        ? 'border-[#0284c7] bg-[#e0f2fe]/40'
                         : 'border-slate-200 dark:border-white/10 hover:bg-[#161616]'
                     }`}
                   >
@@ -817,7 +895,7 @@ export default function CartAndCheckout({
                 <label
                   className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
                     selectedAddressId === 'manual'
-                      ? 'border-sky-500 bg-sky-500/5'
+                      ? 'border-[#0284c7] bg-[#e0f2fe]/40'
                       : 'border-slate-200 dark:border-white/10 hover:bg-[#161616]'
                   }`}
                 >
@@ -935,9 +1013,9 @@ export default function CartAndCheckout({
               )}
 
               {/* Dynamic Expected Delivery Time Indicator */}
-              <div className="bg-sky-500/5 border border-sky-500/20 rounded-xl p-3 flex items-center justify-between text-xs">
+              <div className="bg-[#e0f2fe]/40 border border-[#0284c7]/20 rounded-xl p-3 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 bg-sky-500/10 text-sky-500 dark:text-sky-400 rounded-lg">
+                  <div className="p-1.5 bg-[#e0f2fe] text-[#0284c7] dark:text-sky-400 rounded-lg">
                     <Timer className="w-4 h-4" />
                   </div>
                   <div>
@@ -976,7 +1054,7 @@ export default function CartAndCheckout({
                         onClick={() => setSelectedDate(d.value)}
                         className={`p-2.5 border rounded-xl text-xs font-bold transition-all text-center cursor-pointer flex flex-col items-center justify-center ${
                           selectedDate === d.value
-                            ? 'border-sky-500 bg-sky-500/10 text-sky-500 font-semibold shadow-xs'
+                            ? 'border-[#0284c7] bg-[#e0f2fe] text-[#0284c7] font-semibold shadow-xs'
                             : 'border-slate-200 dark:border-white/5 bg-white dark:bg-[#121a24] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/10'
                         }`}
                       >
@@ -1000,7 +1078,7 @@ export default function CartAndCheckout({
                         onClick={() => setSelectedTimeSlot(slot)}
                         className={`w-full p-2.5 border rounded-xl text-xs text-left transition-all cursor-pointer flex items-center justify-between ${
                           selectedTimeSlot === slot
-                            ? 'border-sky-500 bg-sky-500/10 text-sky-500 font-bold shadow-xs'
+                            ? 'border-[#0284c7] bg-[#e0f2fe] text-[#0284c7] font-bold shadow-xs'
                             : 'border-slate-200 dark:border-white/5 bg-white dark:bg-[#121a24] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/10'
                         }`}
                       >
@@ -1044,7 +1122,7 @@ export default function CartAndCheckout({
                       key={pay.id}
                       className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
                         selectedPaymentId === pay.id
-                          ? 'border-sky-500 bg-sky-500/5'
+                          ? 'border-[#0284c7] bg-[#e0f2fe]/40'
                           : 'border-slate-200 dark:border-white/10 hover:bg-[#161616]'
                       }`}
                     >
@@ -1077,7 +1155,7 @@ export default function CartAndCheckout({
                 <label
                   className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
                     selectedPaymentId === 'manual'
-                      ? 'border-sky-500 bg-sky-500/5'
+                      ? 'border-[#0284c7] bg-[#e0f2fe]/40'
                       : 'border-slate-200 dark:border-white/10 hover:bg-[#161616]'
                   }`}
                 >
@@ -1114,11 +1192,20 @@ export default function CartAndCheckout({
                         <button
                           key={prov.id}
                           type="button"
-                          onClick={() => setManualPayment({ ...manualPayment, type: prov.id as any })}
+                          onClick={() => {
+                            setManualPayment({
+                              ...manualPayment,
+                              type: prov.id as PaymentMethod['type'],
+                              accountNumber: '',
+                              cardExpiry: '',
+                            });
+                            setMpuCvv('');
+                            setPaymentErrors({});
+                          }}
                           className={`px-2.5 py-2 border rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center ${
                             manualPayment.type === prov.id
                               ? 'bg-[#0284c7] border-[#0284c7] text-white font-semibold shadow-sm'
-                              : 'bg-white dark:bg-[#121a24] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-sky-500/50'
+                              : 'bg-white dark:bg-[#121a24] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#0284c7]/50'
                           }`}
                         >
                           {prov.label}
@@ -1129,70 +1216,90 @@ export default function CartAndCheckout({
 
                   {/* SPECIAL MMQR INTERACTIVE GENERATOR CARD */}
                   {manualPayment.type === 'mmqr' ? (
-                    <div className="p-4 bg-white dark:bg-[#0B1220] border border-teal-500/30 dark:border-teal-500/20 rounded-xl space-y-4 shadow-sm">
+                    <div className="p-4 bg-white dark:bg-[#0B1220] border border-[#0284c7]/25 dark:border-[#0284c7]/20 rounded-xl space-y-4 shadow-sm">
                       <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
                         <div className="flex items-center gap-2">
-                          <div className="p-1.5 bg-teal-500 text-white rounded-lg">
+                          <div className="p-1.5 bg-[#0284c7] text-white rounded-lg">
                             <QrCode className="w-5 h-5" />
                           </div>
                           <div>
-                            <h5 className="font-semibold text-xs text-slate-800 dark:text-white flex items-center gap-1.5">
-                              Myanmar MMQR Interoperable Payment
-                              <span className="bg-teal-500/10 text-teal-600 dark:text-teal-400 text-[9px] px-1.5 py-0.5 rounded-full border border-teal-500/20 uppercase font-mono">Official Standard</span>
+                            <h5 className="font-semibold text-xs text-slate-800 dark:text-white flex items-center gap-1.5 flex-wrap">
+                              Myanmar MMQR
+                              <span className="bg-[#0284c7]/10 text-[#0284c7] dark:text-sky-400 text-[9px] px-1.5 py-0.5 rounded-full border border-[#0284c7]/20 uppercase font-mono">
+                                Storefront demo
+                              </span>
                             </h5>
-                            <p className="text-[11px] text-slate-400">Scan using KBZPay, CB Pay, WavePay, AYA Pay, UAB, Yoma, or any MMQR app.</p>
+                            <p className="text-[11px] text-slate-400">
+                              Demo QR only — no real bank settlement. Confirm after you would scan in a live flow.
+                            </p>
                           </div>
                         </div>
                       </div>
 
-                      {/* Visual QR Code Card */}
-                      <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 dark:bg-[#121a24] p-4 rounded-xl border border-slate-200/80 dark:border-white/5">
-                        <div className="relative p-3 bg-white rounded-xl shadow-md border border-slate-200 flex flex-col items-center shrink-0">
-                          {/* Generated QR Canvas pattern with MMQR central logo */}
-                          <div className="relative w-32 h-32 bg-slate-900 rounded-lg p-2 flex flex-col justify-between overflow-hidden">
+                      <div className="flex flex-col sm:flex-row items-center gap-4 bg-mist/60 dark:bg-[#121a24] p-4 rounded-xl border border-slate-200/80 dark:border-white/5">
+                        <div className="relative p-3 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center shrink-0">
+                          <div
+                            key={mmqrSessionKey}
+                            className={`relative w-32 h-32 bg-slate-900 rounded-lg p-2 flex flex-col justify-between overflow-hidden ${
+                              mmqrSecondsLeft <= 0 ? 'opacity-40' : ''
+                            }`}
+                          >
                             <div className="grid grid-cols-6 gap-1 w-full h-full opacity-90">
                               {Array.from({ length: 36 }).map((_, i) => (
                                 <div
                                   key={i}
-                                  className={`${(i * 7 + 3) % 5 === 0 || i % 2 === 0 ? 'bg-white' : 'bg-slate-900'} rounded-xs`}
+                                  className={`${
+                                    ((i + mmqrSessionKey) * 7 + 3) % 5 === 0 || i % 2 === 0
+                                      ? 'bg-white'
+                                      : 'bg-slate-900'
+                                  } rounded-xs`}
                                 />
                               ))}
                             </div>
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="bg-teal-600 text-white font-mono font-semibold text-[9px] px-1.5 py-0.5 rounded shadow-lg border border-white uppercase">
+                              <div className="bg-[#0284c7] text-white font-mono font-semibold text-[9px] px-1.5 py-0.5 rounded shadow-sm border border-white uppercase">
                                 MMQR
                               </div>
                             </div>
                           </div>
-                          <span className="text-[9px] font-mono font-bold text-slate-500 mt-1">SCAN ME VIA ANY BANK APP</span>
+                          <span className="text-[9px] font-mono font-bold text-slate-500 mt-1">
+                            {mmqrSecondsLeft <= 0 ? 'SESSION EXPIRED' : 'DEMO QR PAYLOAD'}
+                          </span>
                         </div>
 
                         <div className="flex-1 space-y-2 text-xs w-full">
                           <div className="flex items-center justify-between">
-                            <span className="text-slate-400">Merchant Name</span>
-                            <span className="font-bold text-slate-800 dark:text-slate-200">Pixel Tech Co., Ltd.</span>
+                            <span className="text-slate-400">Merchant</span>
+                            <span className="font-bold text-slate-800 dark:text-slate-200">Pixel Tech</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-slate-400">Merchant ID / Code</span>
-                            <span className="font-mono text-slate-600 dark:text-slate-300">000201010212</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-400">Total Payable Amount</span>
-                            <span className="font-mono font-semibold text-sky-600 dark:text-sky-400 text-sm">
+                            <span className="text-slate-400">Amount</span>
+                            <span className="font-mono font-semibold text-[#0284c7] dark:text-sky-400 text-sm">
                               {formatPrice(grandTotal)}
                             </span>
                           </div>
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-slate-400">Valid Session</span>
-                            <span className="font-mono text-amber-500 font-bold flex items-center gap-1">
-                              <Timer className="w-3 h-3 animate-spin" /> 09:48 mins
+                            <span className="text-slate-400">Session</span>
+                            <span
+                              className={`font-mono font-bold flex items-center gap-1 ${
+                                mmqrSecondsLeft <= 0
+                                  ? 'text-red-500'
+                                  : mmqrSecondsLeft < 60
+                                    ? 'text-orange-500'
+                                    : 'text-[#0284c7] dark:text-sky-400'
+                              }`}
+                            >
+                              <Timer className="w-3 h-3" />
+                              {mmqrSecondsLeft <= 0 ? 'Expired' : mmqrTimerLabel}
                             </span>
                           </div>
 
-                          {/* Interoperable banks badge row */}
                           <div className="pt-2 border-t border-slate-200 dark:border-white/10 flex items-center gap-1 overflow-x-auto">
-                            {['KBZPay', 'CB Pay', 'WavePay', 'AYA Pay', 'UAB', 'Yoma'].map((bank, idx) => (
-                              <span key={idx} className="text-[9px] font-bold px-1.5 py-0.5 bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 rounded whitespace-nowrap">
+                            {['KBZPay', 'CB Pay', 'WavePay', 'AYA Pay', 'UAB', 'Yoma'].map((bank) => (
+                              <span
+                                key={bank}
+                                className="text-[9px] font-bold px-1.5 py-0.5 bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 rounded whitespace-nowrap"
+                              >
                                 {bank}
                               </span>
                             ))}
@@ -1200,67 +1307,108 @@ export default function CartAndCheckout({
                         </div>
                       </div>
 
-                      {/* Interactive Actions for MMQR */}
                       <div className="flex flex-col sm:flex-row gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const mmqrPayload = `00020101021229370012MMQR.MYANMAR0115PIXELTECH_MMR5204541153031045405${grandTotal}5802MM5921Pixel Tech6006Yangon62170513PT_${Date.now().toString().slice(-6)}`;
-                            try {
-                              await navigator.clipboard.writeText(mmqrPayload);
-                              setMmqrCopied(true);
-                              setTimeout(() => setMmqrCopied(false), 2500);
-                              onAddToast('MMQR Payload Copied', 'Standard MMQR raw code copied to clipboard.', 'info');
-                            } catch {
-                              onAddToast('Clipboard unavailable', 'Copy failed — select and copy the MMQR code manually.', 'warning');
-                            }
-                          }}
-                          className="flex-1 py-2 px-3 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#1a242f] text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          {mmqrCopied ? <CheckCircle2 className="w-3.5 h-3.5 text-sky-500" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{mmqrCopied ? 'Copied Payload!' : 'Copy MMQR String'}</span>
-                        </button>
+                        {mmqrSecondsLeft <= 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              resetMmqrSession();
+                              setManualPayment((prev) => ({
+                                ...prev,
+                                type: 'mmqr',
+                                accountNumber: '',
+                                accountName: profile.name,
+                              }));
+                              onAddToast('MMQR refreshed', 'New demo session started (10:00).', 'info');
+                            }}
+                            className="flex-1 py-2 px-3 border border-[#0284c7]/40 bg-[#0284c7]/5 hover:bg-[#0284c7]/10 text-[#0284c7] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Refresh demo session</span>
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const mmqrPayload = `00020101021229370012MMQR.MYANMAR0115PIXELTECH_MMR5204541153031045405${grandTotal}5802MM5921Pixel Tech6006Yangon62170513PT_${Date.now().toString().slice(-6)}`;
+                                try {
+                                  await navigator.clipboard.writeText(mmqrPayload);
+                                  setMmqrCopied(true);
+                                  setTimeout(() => setMmqrCopied(false), 2500);
+                                  onAddToast('Demo payload copied', 'MMQR demo string copied — not a live merchant code.', 'info');
+                                } catch {
+                                  onAddToast('Clipboard unavailable', 'Copy failed — try again.', 'warning');
+                                }
+                              }}
+                              className="flex-1 py-2 px-3 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#1a242f] text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                            >
+                              {mmqrCopied ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0284c7]" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                              <span>{mmqrCopied ? 'Copied' : 'Copy demo string'}</span>
+                            </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const txnId = `MMQR_${Math.floor(100000 + Math.random() * 900000)}`;
-                            setManualPayment({
-                              ...manualPayment,
-                              type: 'mmqr',
-                              accountName: `${profile.name} (MMQR Auto Scan)`,
-                              accountNumber: txnId
-                            });
-                            setMmqrVerified(true);
-                            onAddToast('MMQR Bank Scan Confirmed', `Payment of ${formatPrice(grandTotal)} verified from MMQR inter-bank network.`, 'success');
-                          }}
-                          className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                            mmqrVerified
-                              ? 'bg-[#0284c7] text-white font-semibold'
-                              : 'bg-teal-600 hover:bg-teal-500 text-white shadow-sm'
-                          }`}
-                        >
-                          {mmqrVerified ? <CheckCircle2 className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
-                          <span>{mmqrVerified ? 'MMQR Transfer Verified' : 'Simulate Bank Scan & Confirm'}</span>
-                        </button>
+                            <button
+                              type="button"
+                              disabled={mmqrVerified}
+                              onClick={() => {
+                                const txnId = `MMQR_DEMO_${Math.floor(100000 + Math.random() * 900000)}`;
+                                setManualPayment({
+                                  ...manualPayment,
+                                  type: 'mmqr',
+                                  accountName: `${profile.name} (MMQR demo)`,
+                                  accountNumber: txnId,
+                                });
+                                setMmqrVerified(true);
+                                onAddToast(
+                                  'Demo payment confirmed',
+                                  `Storefront demo only — ${formatPrice(grandTotal)} marked confirmed. No bank charge.`,
+                                  'success'
+                                );
+                              }}
+                              className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-default ${
+                                mmqrVerified
+                                  ? 'bg-[#0284c7] text-white font-semibold'
+                                  : 'bg-[#0284c7] hover:bg-[#0369a1] text-white shadow-sm'
+                              }`}
+                            >
+                              {mmqrVerified ? (
+                                <CheckCircle2 className="w-4 h-4" />
+                              ) : (
+                                <Check className="w-4 h-4" />
+                              )}
+                              <span>{mmqrVerified ? 'Confirmed (demo)' : 'I’ve paid — confirm'}</span>
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
+                  ) : manualPayment.type === 'mpu' ? (
+                    <div className="space-y-3">
+                      <p className="text-[11px] text-slate-400">
+                        MPU debit demo — validated in-browser only. CVV is never saved.
+                      </p>
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase">Holder Full Name</label>
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Cardholder name
+                        </label>
                         <input
                           type="text"
                           value={manualPayment.accountName}
-                          onChange={e => {
+                          onChange={(e) => {
                             setManualPayment({ ...manualPayment, accountName: e.target.value });
                             if (paymentErrors.accountName) {
                               setPaymentErrors((prev) => ({ ...prev, accountName: undefined }));
                             }
                           }}
                           aria-invalid={Boolean(paymentErrors.accountName)}
-                          className={`w-full px-3 py-1.5 border bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-md ${
-                            paymentErrors.accountName ? 'border-red-400' : 'border-slate-200 dark:border-white/10'
+                          className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-lg ${
+                            paymentErrors.accountName
+                              ? 'border-red-400'
+                              : 'border-slate-200 dark:border-white/10'
                           }`}
                         />
                         {paymentErrors.accountName ? (
@@ -1268,22 +1416,141 @@ export default function CartAndCheckout({
                         ) : null}
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase">
-                          {manualPayment.type === 'mpu' ? 'Card Number (16 digits)' : 'Associated Phone Number'}
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Card number
                         </label>
                         <input
                           type="text"
-                          placeholder={manualPayment.type === 'mpu' ? '1234 5678 1234 5678' : '09971234567'}
+                          inputMode="numeric"
+                          autoComplete="cc-number"
+                          placeholder="1234 5678 9012 3456"
                           value={manualPayment.accountNumber}
-                          onChange={e => {
+                          onChange={(e) => {
+                            setManualPayment({
+                              ...manualPayment,
+                              accountNumber: formatCardNumberInput(e.target.value),
+                            });
+                            if (paymentErrors.accountNumber) {
+                              setPaymentErrors((prev) => ({ ...prev, accountNumber: undefined }));
+                            }
+                          }}
+                          aria-invalid={Boolean(paymentErrors.accountNumber)}
+                          className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs font-mono text-slate-800 dark:text-white rounded-lg tracking-wider ${
+                            paymentErrors.accountNumber
+                              ? 'border-red-400'
+                              : 'border-slate-200 dark:border-white/10'
+                          }`}
+                        />
+                        {paymentErrors.accountNumber ? (
+                          <p className="mt-1 text-[10px] text-red-500">{paymentErrors.accountNumber}</p>
+                        ) : null}
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                            Expiry (MM/YY)
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="cc-exp"
+                            placeholder="08/28"
+                            value={manualPayment.cardExpiry}
+                            onChange={(e) => {
+                              setManualPayment({
+                                ...manualPayment,
+                                cardExpiry: formatCardExpiryInput(e.target.value),
+                              });
+                              if (paymentErrors.cardExpiry) {
+                                setPaymentErrors((prev) => ({ ...prev, cardExpiry: undefined }));
+                              }
+                            }}
+                            aria-invalid={Boolean(paymentErrors.cardExpiry)}
+                            className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs font-mono text-slate-800 dark:text-white rounded-lg ${
+                              paymentErrors.cardExpiry
+                                ? 'border-red-400'
+                                : 'border-slate-200 dark:border-white/10'
+                            }`}
+                          />
+                          {paymentErrors.cardExpiry ? (
+                            <p className="mt-1 text-[10px] text-red-500">{paymentErrors.cardExpiry}</p>
+                          ) : null}
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                            CVV
+                          </label>
+                          <input
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="cc-csc"
+                            placeholder="•••"
+                            maxLength={4}
+                            value={mpuCvv}
+                            onChange={(e) => {
+                              setMpuCvv(e.target.value.replace(/\D/g, '').slice(0, 4));
+                              if (paymentErrors.cvv) {
+                                setPaymentErrors((prev) => ({ ...prev, cvv: undefined }));
+                              }
+                            }}
+                            aria-invalid={Boolean(paymentErrors.cvv)}
+                            className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs font-mono text-slate-800 dark:text-white rounded-lg ${
+                              paymentErrors.cvv
+                                ? 'border-red-400'
+                                : 'border-slate-200 dark:border-white/10'
+                            }`}
+                          />
+                          {paymentErrors.cvv ? (
+                            <p className="mt-1 text-[10px] text-red-500">{paymentErrors.cvv}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Holder full name
+                        </label>
+                        <input
+                          type="text"
+                          value={manualPayment.accountName}
+                          onChange={(e) => {
+                            setManualPayment({ ...manualPayment, accountName: e.target.value });
+                            if (paymentErrors.accountName) {
+                              setPaymentErrors((prev) => ({ ...prev, accountName: undefined }));
+                            }
+                          }}
+                          aria-invalid={Boolean(paymentErrors.accountName)}
+                          className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-lg ${
+                            paymentErrors.accountName
+                              ? 'border-red-400'
+                              : 'border-slate-200 dark:border-white/10'
+                          }`}
+                        />
+                        {paymentErrors.accountName ? (
+                          <p className="mt-1 text-[10px] text-red-500">{paymentErrors.accountName}</p>
+                        ) : null}
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Associated phone number
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="09971234567"
+                          value={manualPayment.accountNumber}
+                          onChange={(e) => {
                             setManualPayment({ ...manualPayment, accountNumber: e.target.value });
                             if (paymentErrors.accountNumber) {
                               setPaymentErrors((prev) => ({ ...prev, accountNumber: undefined }));
                             }
                           }}
                           aria-invalid={Boolean(paymentErrors.accountNumber)}
-                          className={`w-full px-3 py-1.5 border bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-md ${
-                            paymentErrors.accountNumber ? 'border-red-400' : 'border-slate-200 dark:border-white/10'
+                          className={`w-full px-3 py-2 border bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-lg ${
+                            paymentErrors.accountNumber
+                              ? 'border-red-400'
+                              : 'border-slate-200 dark:border-white/10'
                           }`}
                         />
                         {paymentErrors.accountNumber ? (
@@ -1301,7 +1568,13 @@ export default function CartAndCheckout({
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => {
-                      setManualPayment({ type: 'apple_pay', accountName: profile.name, accountNumber: 'ApplePay_Token' });
+                      setManualPayment({
+                        type: 'apple_pay',
+                        accountName: profile.name,
+                        accountNumber: 'ApplePay_Token',
+                        cardExpiry: '',
+                      });
+                      setMpuCvv('');
                       setSelectedPaymentId('manual');
                       onAddToast('Apple Pay Linked', 'Authorizing via biometric face ID simulation...', 'success');
                     }}
@@ -1311,7 +1584,13 @@ export default function CartAndCheckout({
                   </button>
                   <button
                     onClick={() => {
-                      setManualPayment({ type: 'google_pay', accountName: profile.name, accountNumber: 'GooglePay_Token' });
+                      setManualPayment({
+                        type: 'google_pay',
+                        accountName: profile.name,
+                        accountNumber: 'GooglePay_Token',
+                        cardExpiry: '',
+                      });
+                      setMpuCvv('');
                       setSelectedPaymentId('manual');
                       onAddToast('Google Pay Linked', 'Authorized payment token successfully.', 'success');
                     }}
@@ -1365,7 +1644,7 @@ export default function CartAndCheckout({
                   </div>
                   <div className="text-right">
                     <span className="font-semibold block text-slate-500">EXPECTED DELIVERY WINDOW</span>
-                    <span className="font-semibold font-mono text-sky-500 dark:text-sky-400 text-xs block mt-0.5">
+                    <span className="font-semibold font-mono text-[#0284c7] dark:text-sky-400 text-xs block mt-0.5">
                       {estimatedDeliveryInfo.clockRange}
                     </span>
                     <p className="text-[10px] text-slate-400 mt-1 font-mono">
@@ -1396,7 +1675,7 @@ export default function CartAndCheckout({
 
               {/* Recurring Subscription Disclosures */}
               {hasSubscription && (
-                <div className="p-3.5 bg-sky-50/5 border border-sky-500/10 rounded-xl flex gap-3">
+                <div className="p-3.5 bg-sky-50/5 border border-[#0284c7]/10 rounded-xl flex gap-3">
                   <Smartphone className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                   <div className="text-xs text-sky-200 space-y-1.5">
                     <p className="font-semibold uppercase tracking-wider text-[10px]">Recurring Subscription Disclosure</p>
@@ -1411,7 +1690,7 @@ export default function CartAndCheckout({
         </div>
 
         {/* Invoice Summary and action footer */}
-        <div className="p-4 md:p-6 border-t border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-[#121a24] space-y-4 shrink-0">
+        <div className="p-4 md:p-6 border-t border-black/[0.06] dark:border-white/[0.08] bg-mist dark:bg-[#0B1220] space-y-4 shrink-0">
           {checkoutStep === 'cart' && cart.length > 0 && (
             <div className="space-y-1.5">
               <div className="flex gap-2">
@@ -1431,14 +1710,14 @@ export default function CartAndCheckout({
                 <button
                   onClick={() => void applyCoupon()}
                   disabled={couponBusy}
-                  className="px-3 py-1.5 bg-[#0284c7] hover:bg-[#0ea5e9] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60"
+                  className="px-3 py-1.5 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60"
                 >
                   {couponBusy ? '…' : 'Apply'}
                 </button>
               </div>
               {couponError ? <p className="text-[10px] text-red-500">{couponError}</p> : null}
               {appliedPromo && !couponError ? (
-                <p className="text-[10px] text-sky-600 dark:text-sky-400">
+                <p className="text-[10px] text-[#0284c7] dark:text-sky-400">
                   Applied {appliedPromo.code}
                   {appliedPromo.label ? ` · ${appliedPromo.label}` : ''}
                 </p>
@@ -1453,7 +1732,7 @@ export default function CartAndCheckout({
                 <span className="font-mono text-slate-700 dark:text-slate-300">{formatPrice(subtotal)}</span>
               </div>
               {appliedDiscount > 0 && (
-                <div className="flex justify-between text-sky-600 font-bold">
+                <div className="flex justify-between text-[#0284c7] font-bold">
                   <span>{appliedPromo?.code || 'Promo'} discount</span>
                   <span className="font-mono">-{formatPrice(appliedDiscount)}</span>
                 </div>
@@ -1466,7 +1745,7 @@ export default function CartAndCheckout({
               </div>
               <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold">
                 <span className="text-slate-800 dark:text-white">Grand Total</span>
-                <span className="font-mono text-sky-400 font-semibold text-base">
+                <span className="font-mono text-[#0284c7] dark:text-sky-300 font-semibold text-base">
                   {formatPrice(grandTotal)}
                 </span>
               </div>
@@ -1474,9 +1753,9 @@ export default function CartAndCheckout({
           )}
 
           {/* Secure Gate Banner */}
-          <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748b] dark:text-[#8a9eb0]">
             <Lock className="w-3.5 h-3.5" />
-            <span>256-bit SSL Encrypted Payments compliant with PCI-DSS & GDPR</span>
+            <span>Secure checkout</span>
           </div>
 
           {/* Checkout Steps Control Buttons */}
@@ -1516,7 +1795,7 @@ export default function CartAndCheckout({
                   } else if (checkoutStep === 'confirm') handleCheckoutSubmit();
                 }}
                 disabled={isProcessing}
-                className="flex-1 py-3 bg-[#0284c7] hover:bg-[#0ea5e9] text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md cursor-pointer transition-colors"
+                className="flex-1 py-3 bg-[#0284c7] hover:bg-[#0369a1] text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 <span>
                   {checkoutStep === 'cart' && 'Proceed to Shipping'}
@@ -1535,7 +1814,7 @@ export default function CartAndCheckout({
           {isProcessing && (
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-6 text-center">
               <div className="relative mb-6">
-                <div className="w-16 h-16 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-16 h-16 border-4 border-[#0284c7] border-t-transparent rounded-full animate-spin" />
                 <Lock className="w-6 h-6 text-sky-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
               </div>
               <h4 className="font-display font-semibold text-lg text-white">Bank Authorization In Progress</h4>

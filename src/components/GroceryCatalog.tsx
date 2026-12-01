@@ -352,11 +352,11 @@ export default function GroceryCatalog({
   return (
     <div id="catalog-section" className="space-y-5 sm:space-y-6 scroll-mt-28 md:scroll-mt-36">
       <div>
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-tight">
+        <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-[-0.02em]">
           Shop all
         </h2>
-        <p className="mt-1 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0] text-balance">
-          Newest first · mobiles, laptops &amp; accessories for Yangon delivery.
+        <p className="mt-1.5 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0] text-balance max-w-md">
+          Curated electronics for Yangon — newest first.
         </p>
       </div>
 
@@ -368,8 +368,8 @@ export default function GroceryCatalog({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="flex items-center gap-3 text-sm text-[#8a5a2b] bg-[#f5e6d3]/80 dark:bg-[#2a2018] px-4 py-3 rounded-2xl border border-[#c45c26]/20">
-              <WifiOff className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-3 text-sm text-[#64748b] bg-white dark:bg-[#121a24] px-4 py-3 rounded-lg border border-black/[0.06] dark:border-white/[0.08]">
+              <WifiOff className="w-4 h-4 shrink-0 text-[#0284c7]" />
               You&apos;re offline — reconnect to add items and checkout.
             </div>
           </motion.div>
@@ -604,7 +604,7 @@ export default function GroceryCatalog({
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(false)}
-                  className="flex-1 min-h-11 rounded-lg bg-[#0284c7] hover:bg-[#0ea5e9] text-white text-sm font-medium cursor-pointer transition-colors"
+                  className="flex-1 min-h-11 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-sm font-medium cursor-pointer transition-colors"
                 >
                   Done
                 </button>
@@ -631,7 +631,7 @@ export default function GroceryCatalog({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-12 sm:gap-x-8 sm:gap-y-16">
           {filteredProducts.map((item, index) => {
             const out = item.stock === 0;
             const finishes = buildColorOptions(item.imageUrls?.length ? item.imageUrls : [item.imageUrl]);
@@ -641,56 +641,71 @@ export default function GroceryCatalog({
                 key={item.id}
                 type="button"
                 layout
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.3,
-                  delay: Math.min(index * 0.02, 0.12),
+                  duration: 0.35,
+                  delay: Math.min(index * 0.025, 0.15),
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onClick={() => setDetailsItem(item)}
                 aria-label={`View details for ${item.name}`}
                 className="group flex flex-col text-left cursor-pointer"
               >
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f4f6f8] dark:bg-[#101820]">
+                <div className="relative aspect-[5/6] sm:aspect-square overflow-hidden rounded-2xl bg-linear-to-b from-[#eef2f6] to-[#e4e9ef] dark:from-[#121a24] dark:to-[#0a1018]">
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-35"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255,255,255,0.55), transparent 70%)',
+                    }}
+                    aria-hidden
+                  />
                   <ProductImage
                     src={item.imageUrl}
                     alt={item.name}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-                      out ? 'opacity-40' : ''
+                    className={`absolute inset-0 h-full w-full object-contain p-5 sm:p-7 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] ${
+                      out ? 'opacity-35' : 'opacity-100'
                     }`}
                   />
                   {out && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-white/20 dark:bg-black/20">
-                      <span className="rounded-lg bg-[#0f172a]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                    <span className="absolute inset-x-0 bottom-4 flex justify-center">
+                      <span className="rounded-full bg-[#0f172a]/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
                         Sold out
                       </span>
                     </span>
                   )}
                 </div>
 
-                <div className="mt-3.5 flex flex-1 flex-col gap-1">
-                  <h3 className="font-sans text-xs sm:text-sm font-medium text-[#0f172a] dark:text-[#e7eef5] leading-snug line-clamp-2 tracking-[-0.01em]">
+                <div className="mt-4 sm:mt-5 flex flex-1 flex-col gap-1">
+                  {item.brand ? (
+                    <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-[#94a3b8] dark:text-[#64748b]">
+                      {item.brand}
+                    </p>
+                  ) : null}
+                  <h3 className="font-display text-[14px] sm:text-[16px] font-medium text-[#0f172a] dark:text-[#e7eef5] leading-[1.25] line-clamp-2 tracking-[-0.02em]">
                     {item.name}
                   </h3>
                   <p
-                    className={`tabular-nums leading-none ${
+                    className={`mt-1.5 tabular-nums leading-none ${
                       out
                         ? 'text-[#94a3b8] dark:text-[#64748b]'
-                        : 'text-[#334155] dark:text-[#cbd5e1]'
+                        : 'text-[#0f172a] dark:text-[#e7eef5]'
                     }`}
                   >
-                    <span className="text-[13px] sm:text-[15px] font-semibold tracking-tight">
+                    <span className="text-[14px] sm:text-[15px] font-semibold tracking-tight">
                       {item.price.toLocaleString()}
                     </span>
-                    <span className="ml-1 text-[10px] font-medium text-[#94a3b8]">MMK</span>
+                    <span className="ml-1.5 text-[10px] font-medium tracking-wide text-[#94a3b8]">
+                      MMK
+                    </span>
                   </p>
                   {finishes.length > 1 && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-hidden>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5" aria-hidden>
                       {finishes.slice(0, 5).map((color) => (
                         <span
                           key={color.id}
-                          className="h-2 w-2 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+                          className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25)]"
                           style={{ backgroundColor: color.swatch }}
                           title={color.label}
                         />

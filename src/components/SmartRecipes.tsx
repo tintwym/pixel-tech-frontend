@@ -148,7 +148,7 @@ export default function SmartRecipes({
     <section className="mt-16 pt-10 border-t border-[#0284c7]/12 dark:border-white/10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <h3 className="font-display font-semibold text-2xl text-[#0f172a] dark:text-[#e7eef5]">
+          <h3 className="font-display font-semibold text-lg sm:text-xl tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5]">
             Smart bundles
           </h3>
           <p className="mt-1 text-sm text-[#64748b] dark:text-[#8a9eb0]">
@@ -160,7 +160,7 @@ export default function SmartRecipes({
           type="button"
           onClick={refreshRecipes}
           disabled={loading || cartItemNames.length === 0}
-          className="px-4 py-2.5 bg-[#0284c7] hover:bg-[#0ea5e9] text-white rounded-2xl text-sm font-semibold transition-colors disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
         >
           {loading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -180,11 +180,11 @@ export default function SmartRecipes({
             className="flex flex-col items-center justify-center py-12 space-y-3"
           >
             <div className="relative">
-              <div className="w-12 h-12 border-4 border-[#0284c7]/20 border-t-[#0ea5e9] rounded-full animate-spin"></div>
-              <Cpu className="w-6 h-6 text-[#0ea5e9] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-bounce" />
+              <div className="w-10 h-10 border-2 border-[#0284c7]/20 border-t-[#0284c7] rounded-full animate-spin"></div>
+              <Cpu className="w-4 h-4 text-[#0284c7] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <p className="text-xs font-medium text-[#0284c7] dark:text-sky-400 animate-pulse">
-              Consulting Gemini tech specialist...
+            <p className="text-xs font-medium text-[#0284c7]">
+              Finding compatible kits…
             </p>
             <p className="text-[10px] text-[#64748b] max-w-xs text-center">
               Analyzing devices in your cart to suggest compatible accessories and setup kits.
@@ -228,7 +228,7 @@ export default function SmartRecipes({
             {recipes.map((recipe, idx) => (
               <div
                 key={idx}
-                className="bg-white/90 dark:bg-[#121a24] rounded-2xl p-5 shadow-market flex flex-col justify-between"
+                className="bg-white dark:bg-[#121a24] rounded-xl border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -263,7 +263,7 @@ export default function SmartRecipes({
                         {recipe.cartItems.map((item, i) => (
                           <span
                             key={i}
-                            className="inline-flex items-center text-[10px] font-medium bg-[#e0f2fe] text-[#0284c7] dark:bg-[#0c4a6e]/40 dark:text-sky-300 px-2 py-0.5 rounded-full"
+                            className="inline-flex items-center text-[10px] font-medium bg-[#e0f2fe] text-[#0284c7] dark:bg-[#0c4a6e]/40 dark:text-sky-300 px-2 py-0.5 rounded-md"
                           >
                             ✓ {item}
                           </span>
@@ -284,7 +284,7 @@ export default function SmartRecipes({
                               onClick={() => handleAddMissingIngredient(item)}
                               className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg transition-all cursor-pointer ${
                                 catalogItem
-                                  ? 'bg-[#e0f2fe] hover:bg-sky-200 text-[#0284c7] border border-[#0284c7]/20'
+                                  ? 'bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#0284c7] border border-[#0284c7]/20'
                                   : 'bg-white/60 dark:bg-[#0B1220] text-[#64748b] border border-transparent'
                               }`}
                               title={catalogItem ? `Add ${catalogItem.name}` : `Not available directly`}
@@ -315,7 +315,7 @@ export default function SmartRecipes({
                 {recipe.suggestedAddOns.length > 0 && (
                   <button
                     onClick={() => handleAddAllMissing(recipe.suggestedAddOns)}
-                    className="w-full mt-2 py-2.5 bg-[#0284c7] hover:bg-[#0ea5e9] text-white rounded-2xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full mt-2 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add available add-ons</span>

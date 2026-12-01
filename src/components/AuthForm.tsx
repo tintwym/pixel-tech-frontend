@@ -155,7 +155,7 @@ export default function AuthForm({
   return (
     <div>
       <div className={isPanel ? 'mb-4' : 'mb-5'}>
-        <h3 className="font-display text-lg font-semibold text-[#0f172a] dark:text-[#e7eef5]">
+        <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5]">
           {mode === 'login' ? 'Welcome back' : 'Join Pixel Tech'}
         </h3>
         <p className="mt-1 text-sm text-[#64748b] dark:text-[#8a9eb0]">
@@ -185,7 +185,7 @@ export default function AuthForm({
               className={[
                 'rounded-md py-2.5 text-sm font-medium transition-colors cursor-pointer',
                 active
-                  ? 'bg-white text-[#0284c7] dark:bg-[#1a242f] dark:text-sky-300'
+                  ? 'bg-white text-[#0284c7] dark:bg-[#1a242f] dark:text-[#e7eef5]'
                   : 'text-[#64748b] hover:text-[#0f172a] dark:text-[#8a9eb0] dark:hover:text-white',
               ].join(' ')}
             >
@@ -326,7 +326,7 @@ export default function AuthForm({
           {mode === 'register' && !errors.password && (
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
               {password.length >= 8 ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-sky-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#0284c7]" />
               ) : (
                 <Circle className="h-3.5 w-3.5" />
               )}
@@ -348,7 +348,7 @@ export default function AuthForm({
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-2 w-full rounded-lg bg-[#0284c7] py-3.5 text-sm font-semibold text-white transition enabled:hover:bg-[#0ea5e9] disabled:opacity-60 cursor-pointer"
+              className="mt-2 w-full rounded-lg bg-[#0284c7] py-3.5 text-sm font-semibold text-white transition enabled:hover:bg-[#0369a1] disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>

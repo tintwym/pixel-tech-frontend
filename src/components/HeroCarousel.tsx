@@ -39,33 +39,25 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
   if (!slide) return null;
 
   const isDark = slide.tone === 'dark';
-  const sectionBg = isDark ? 'bg-[#000000]' : 'bg-mist dark:bg-[#0B1220]';
+  const sectionBg = isDark ? 'bg-[#050505]' : 'bg-mist dark:bg-[#0B1220]';
   const headlineClass = isDark ? 'text-white' : 'text-[#0f172a] dark:text-[#e7eef5]';
-  const supportClass = isDark ? 'text-white/70' : 'text-[#64748b] dark:text-[#8a9eb0]';
-  const kindClass = isDark ? 'text-white/50' : 'text-[#64748b] dark:text-[#8a9eb0]';
+  const supportClass = isDark ? 'text-white/65' : 'text-[#64748b] dark:text-[#8a9eb0]';
+  const kindClass = isDark ? 'text-white/45' : 'text-[#64748b]/90 dark:text-[#8a9eb0]';
   const outlineCta = isDark
-    ? 'border-white/70 text-white hover:bg-white/10'
-    : 'border-[#0284c7]/40 text-[#0284c7] hover:bg-[#0284c7]/06 dark:border-sky-400/50 dark:text-sky-300';
+    ? 'border-white/50 text-white hover:bg-white/8'
+    : 'border-[#0284c7]/35 text-[#0284c7] hover:bg-[#0284c7]/05 dark:border-sky-400/40 dark:text-sky-300';
   const controlClass = isDark
-    ? 'text-white/80 hover:text-white'
-    : 'text-[#0f172a]/55 hover:text-[#0f172a] dark:text-white/60 dark:hover:text-white';
+    ? 'text-white/70 hover:text-white'
+    : 'text-[#0f172a]/50 hover:text-[#0f172a] dark:text-white/55 dark:hover:text-white';
   const desktopOverlay = isDark
-    ? 'bg-linear-to-t from-black/70 via-black/15 to-transparent'
-    : 'bg-linear-to-t from-[#f4f6f8]/80 via-transparent to-transparent';
+    ? 'bg-linear-to-r from-black/55 via-black/15 to-transparent'
+    : 'bg-linear-to-r from-[#f4f6f8]/90 via-[#f4f6f8]/35 to-transparent';
 
-  /** Keep product subject smaller in frame — cover crops too aggressively at full size. */
-  const desktopFocal =
+  const imageFocal =
     slide.id === 'iphone-duo'
-      ? 'object-[center_32%]'
+      ? 'object-[center_38%]'
       : slide.id === 'macbook-pro-m6'
-        ? 'object-[center_55%]'
-        : 'object-center';
-
-  const mobileFocal =
-    slide.id === 'iphone-duo'
-      ? 'object-[center_42%]'
-      : slide.id === 'macbook-pro-m6'
-        ? 'object-[center_50%]'
+        ? 'object-[center_52%]'
         : 'object-center';
 
   return (
@@ -80,81 +72,79 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}
     >
-      {/* Desktop: scaled-down product plane so the device doesn’t dominate the viewport */}
-      <div className="pointer-events-none absolute inset-0 z-0 hidden sm:block">
-        <div className="absolute inset-0 flex items-end justify-center sm:items-center lg:justify-end lg:pr-[4%]">
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.img
-              key={`desk-${slide.id}`}
-              src={slide.imageUrl}
-              alt=""
-              aria-hidden
-              initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.2 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className={`h-[72%] max-h-[480px] w-auto max-w-[min(52vw,640px)] object-contain ${desktopFocal} lg:h-[76%] lg:max-h-[520px]`}
-              fetchPriority={index === 0 ? 'high' : 'auto'}
-              draggable={false}
-            />
-          </AnimatePresence>
-        </div>
+      {/* Desktop — immersive plane, gently scaled so it feels premium not oversized */}
+      <div className="pointer-events-none absolute inset-0 z-0 hidden sm:block overflow-hidden">
+        <AnimatePresence mode="sync" initial={false}>
+          <motion.img
+            key={`desk-${slide.id}`}
+            src={slide.imageUrl}
+            alt=""
+            aria-hidden
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.2 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className={`absolute inset-0 h-full w-full object-cover scale-[0.92] origin-center ${imageFocal}`}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            draggable={false}
+          />
+        </AnimatePresence>
         <div className={`absolute inset-0 ${desktopOverlay}`} aria-hidden />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:min-h-[48vh] lg:min-h-[52vh] sm:justify-end">
-        <div className="flex flex-col sm:pb-14 sm:pt-16 lg:pb-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:min-h-[58vh] lg:min-h-[64vh] sm:justify-end">
+        <div className="flex flex-col sm:pb-16 sm:pt-20 lg:pb-20">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${slide.id}-copy`}
-              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto w-full max-w-xl px-4 pt-3 text-center sm:mx-0 sm:max-w-2xl sm:px-10 sm:pt-0 sm:text-left lg:px-16"
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto w-full max-w-xl px-5 pt-4 text-center sm:mx-0 sm:max-w-lg sm:px-10 sm:pt-0 sm:text-left lg:px-16"
             >
-              {/* Brand lives in the header — keep hero focused on the product */}
               <p
-                className={`text-[10px] font-medium uppercase tracking-[0.16em] sm:text-xs sm:tracking-[0.18em] ${kindClass}`}
+                className={`text-[10px] font-medium uppercase tracking-[0.22em] sm:text-[11px] ${kindClass}`}
               >
                 {slide.kind}
               </p>
               <h2
-                className={`mt-1.5 font-display text-[1.75rem] font-semibold leading-[1.12] text-balance sm:mt-2 sm:text-3xl md:text-4xl ${headlineClass}`}
+                className={`mt-2.5 font-display text-[1.85rem] font-semibold leading-[1.08] tracking-[-0.02em] text-balance sm:mt-3 sm:text-[2.35rem] lg:text-[2.75rem] ${headlineClass}`}
               >
                 {slide.headline}
               </h2>
               <p
-                className={`mx-auto mt-2 max-w-[20rem] text-[13px] leading-snug sm:mx-0 sm:mt-3 sm:max-w-md sm:text-[15px] sm:leading-relaxed ${supportClass}`}
+                className={`mx-auto mt-3 max-w-[18.5rem] text-[13px] leading-relaxed sm:mx-0 sm:mt-4 sm:max-w-sm sm:text-[15px] ${supportClass}`}
               >
                 {slide.support}
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-7 sm:justify-start sm:gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:justify-start sm:gap-3">
                 <button
                   type="button"
                   onClick={() => jumpToCatalog(slide.category)}
-                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#0284c7] px-5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#0ea5e9] cursor-pointer sm:min-h-10 sm:text-[14px]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#0284c7] px-6 py-2.5 text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-[#0369a1] cursor-pointer sm:min-h-11 sm:text-[14px]"
                 >
                   {slide.ctaLabel}
                 </button>
                 <button
                   type="button"
                   onClick={() => jumpToCatalog()}
-                  className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-5 py-2 text-[13px] font-medium transition-colors cursor-pointer sm:min-h-10 sm:text-[14px] ${outlineCta}`}
+                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-5 py-2.5 text-[13px] font-medium tracking-wide transition-colors cursor-pointer sm:min-h-11 sm:text-[14px] ${outlineCta}`}
                 >
                   Browse all
-                  <ArrowDown className="h-3.5 w-3.5 opacity-80" />
+                  <ArrowDown className="h-3.5 w-3.5 opacity-70" />
                 </button>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="relative mt-3 w-full sm:hidden">
+          {/* Mobile — balanced product frame (not stamp-small, not edge-huge) */}
+          <div className="relative mt-5 w-full sm:hidden">
             <div
-              className={`relative mx-auto w-[68%] max-w-[260px] overflow-hidden rounded-xl ${
-                isDark ? 'bg-black' : 'bg-mist dark:bg-[#0B1220]'
-              } aspect-[4/3]`}
+              className={`relative mx-auto w-[78%] max-w-[300px] overflow-hidden ${
+                isDark ? 'bg-[#050505]' : 'bg-mist dark:bg-[#0B1220]'
+              } aspect-[5/4]`}
             >
               <AnimatePresence mode="sync" initial={false}>
                 <motion.img
@@ -164,8 +154,8 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
                   initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
-                  transition={{ duration: reduceMotion ? 0.15 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className={`absolute inset-0 h-full w-full object-cover ${mobileFocal}`}
+                  transition={{ duration: reduceMotion ? 0.15 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className={`absolute inset-0 h-full w-full object-cover ${imageFocal}`}
                   fetchPriority={index === 0 ? 'high' : 'auto'}
                   draggable={false}
                 />
@@ -173,7 +163,7 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
             </div>
 
             {count > 1 && (
-              <div className="mt-3 flex items-center justify-center gap-3 px-4">
+              <div className="mt-4 flex items-center justify-center gap-3 px-4">
                 <button
                   type="button"
                   aria-label="Previous slide"
@@ -193,14 +183,14 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
                         aria-selected={active}
                         aria-label={`Show ${s.headline}`}
                         onClick={() => go(i)}
-                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
                           active
                             ? isDark
                               ? 'w-5 bg-white'
                               : 'w-5 bg-[#0f172a]'
                             : isDark
-                              ? 'w-1.5 bg-white/35'
-                              : 'w-1.5 bg-black/20'
+                              ? 'w-1.5 bg-white/30'
+                              : 'w-1.5 bg-black/18'
                         }`}
                       />
                     );
@@ -220,7 +210,7 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         </div>
 
         {count > 1 && (
-          <div className="absolute bottom-8 left-10 hidden items-center gap-2 sm:flex lg:left-16">
+          <div className="absolute bottom-9 left-10 hidden items-center gap-2 sm:flex lg:left-16">
             <button
               type="button"
               aria-label="Previous slide"
@@ -240,14 +230,14 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
                     aria-selected={active}
                     aria-label={`Show ${s.headline}`}
                     onClick={() => go(i)}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
                       active
                         ? isDark
                           ? 'w-6 bg-white'
                           : 'w-6 bg-[#0f172a]'
                         : isDark
-                          ? 'w-2 bg-white/35 hover:bg-white/55'
-                          : 'w-2 bg-black/20 hover:bg-black/35'
+                          ? 'w-2 bg-white/30 hover:bg-white/50'
+                          : 'w-2 bg-black/18 hover:bg-black/30'
                     }`}
                   />
                 );

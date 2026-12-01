@@ -13,6 +13,8 @@ export type AddressFieldErrors = {
 export type PaymentFieldErrors = {
   accountName?: string;
   accountNumber?: string;
+  cardExpiry?: string;
+  cvv?: string;
 };
 
 export type FeedbackFieldErrors = {
@@ -92,6 +94,34 @@ export function validatePaymentHolder(value: string): string | undefined {
   return undefined;
 }
 
+/** Digits only from a possibly formatted card string. */
+export function cardDigitsOnly(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
+/** Format card digits as groups of 4 for display. */
+export function formatCardNumberInput(value: string): string {
+  const digits = cardDigitsOnly(value).slice(0, 19);
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+}
+
+/** Luhn check for MPU / debit card numbers. */
+export function luhnCheck(digits: string): boolean {
+  if (!/^\d{13,19}$/.test(digits)) return false;
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = Number(digits[i]);
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
 export function validatePaymentAccount(
   value: string,
   type: string
@@ -103,8 +133,9 @@ export function validatePaymentAccount(
       : 'Please enter the wallet phone or account number.';
   }
   if (type === 'mpu') {
-    const digits = trimmed.replace(/\s+/g, '');
+    const digits = cardDigitsOnly(trimmed);
     if (!MPU_CARD.test(digits)) return 'MPU card number should be 13–19 digits.';
+    if (!luhnCheck(digits)) return 'Card number looks invalid — check the digits.';
     return undefined;
   }
   if (type === 'apple_pay' || type === 'google_pay' || type === 'mmqr' || type === 'digital_wallet') {
@@ -113,18 +144,61 @@ export function validatePaymentAccount(
   return validateMyanmarPhone(trimmed);
 }
 
-export function validateManualPayment(values: {
-  type: string;
-  accountName: string;
-  accountNumber: string;
-}): PaymentFieldErrors {
+/** Format raw expiry typing into MM/YY. */
+export function formatCardExpiryInput(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+}
+
+export function validateCardExpiry(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Please enter the card expiry (MM/YY).';
+  const match = /^(\d{2})\/(\d{2})$/.exec(trimmed);
+  if (!match) return 'Use MM/YY format (e.g. 08/28).';
+  const month = Number(match[1]);
+  const year = Number(match[2]);
+  if (month < 1 || month > 12) return 'Expiry month must be 01–12.';
+  const now = new Date();
+  const currentYear = now.getFullYear() % 100;
+  const currentMonth = now.getMonth() + 1;
+  if (year < currentYear || (year === currentYear && month < currentMonth)) {
+    return 'This card looks expired.';
+  }
+  return undefined;
+}
+
+export function validateCardCvv(value: string): string | undefined {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return 'Please enter the CVV.';
+  if (!/^\d{3,4}$/.test(digits)) return 'CVV should be 3 or 4 digits.';
+  return undefined;
+}
+
+export function validateManualPayment(
+  values: {
+    type: string;
+    accountName: string;
+    accountNumber: string;
+    cardExpiry?: string;
+    cvv?: string;
+  },
+  options?: { requireCvv?: boolean }
+): PaymentFieldErrors {
   if (values.type === 'apple_pay' || values.type === 'google_pay' || values.type === 'mmqr') {
     return {};
   }
+  const requireCvv = options?.requireCvv ?? true;
   const errors: PaymentFieldErrors = {
     accountName: validatePaymentHolder(values.accountName),
     accountNumber: validatePaymentAccount(values.accountNumber, values.type),
   };
+  if (values.type === 'mpu') {
+    errors.cardExpiry = validateCardExpiry(values.cardExpiry ?? '');
+    if (requireCvv) {
+      errors.cvv = validateCardCvv(values.cvv ?? '');
+    }
+  }
   (Object.keys(errors) as (keyof PaymentFieldErrors)[]).forEach((key) => {
     if (!errors[key]) delete errors[key];
   });

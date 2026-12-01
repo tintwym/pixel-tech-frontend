@@ -174,11 +174,11 @@ export default function StorefrontHeader({
               <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-display font-semibold text-[0.95rem] sm:text-xl tracking-tight leading-none text-[#0f172a] dark:text-[#e7eef5] truncate">
+              <h1 className="font-display font-semibold text-[1rem] sm:text-[1.35rem] tracking-[-0.02em] leading-none text-[#0f172a] dark:text-[#e7eef5] truncate">
                 Pixel Tech
               </h1>
-              <span className="hidden sm:block text-[10px] font-medium text-[#64748b] dark:text-[#8a9eb0] mt-0.5 truncate">
-                Electronics · Yangon
+              <span className="hidden sm:block text-[10px] font-medium tracking-[0.12em] uppercase text-[#64748b] dark:text-[#8a9eb0] mt-1 truncate">
+                Yangon
               </span>
             </div>
           </Link>
@@ -219,7 +219,7 @@ export default function StorefrontHeader({
                 {themePref === 'system' ? (
                   <Monitor className="w-4 h-4 text-[#0284c7]" />
                 ) : isDarkMode ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
+                  <Sun className="w-4 h-4 text-[#0284c7]" />
                 ) : (
                   <Moon className="w-4 h-4" />
                 )}
@@ -243,7 +243,7 @@ export default function StorefrontHeader({
               id="cart-toggle-btn"
               onClick={onOpenCart}
               whileTap={{ scale: 0.98 }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284c7] px-2.5 sm:px-3.5 text-white font-medium hover:bg-[#0ea5e9] transition-colors relative cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284c7] px-2.5 sm:px-3.5 text-white font-medium hover:bg-[#0369a1] transition-colors relative cursor-pointer"
               aria-label="View shopping cart"
             >
               <ShoppingCart className="w-4 h-4" />

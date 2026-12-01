@@ -22,6 +22,13 @@ import {
   Cell
 } from 'recharts';
 import { validateEmail, validateFullName } from '@/lib/authValidation';
+import {
+  cardDigitsOnly,
+  formatCardExpiryInput,
+  formatCardNumberInput,
+  validateManualPayment,
+  hasFieldErrors,
+} from '@/lib/checkoutValidation';
 
 const PAYMENT_PROVIDERS: SelectOption<PaymentMethod['type']>[] = [
   { value: 'kbzpay', label: 'KBZPay Wallet' },
@@ -269,11 +276,12 @@ export default function UserProfileModal({
   });
   const [showAddAddress, setShowAddAddress] = useState(false);
 
-  // Payment add state
+  // Payment add state (CVV never collected / stored on profile)
   const [newPayment, setNewPayment] = useState({
     type: 'kbzpay' as PaymentMethod['type'],
     accountName: '',
-    accountNumber: ''
+    accountNumber: '',
+    cardExpiry: '',
   });
   const [showAddPayment, setShowAddPayment] = useState(false);
 
@@ -348,26 +356,56 @@ export default function UserProfileModal({
 
   const handleAddPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPayment.accountName || !newPayment.accountNumber) {
-      onAddToast('Incomplete Fields', 'Please enter account holder name and details.', 'warning');
-      return;
+    if (newPayment.type === 'mpu') {
+      const errors = validateManualPayment(
+        {
+          type: 'mpu',
+          accountName: newPayment.accountName,
+          accountNumber: newPayment.accountNumber,
+          cardExpiry: newPayment.cardExpiry,
+        },
+        { requireCvv: false }
+      );
+      if (hasFieldErrors(errors)) {
+        onAddToast(
+          'Check MPU details',
+          errors.accountNumber || errors.cardExpiry || errors.accountName || 'Fix the card fields.',
+          'warning'
+        );
+        return;
+      }
+      const digits = cardDigitsOnly(newPayment.accountNumber);
+      const created: PaymentMethod = {
+        id: 'pay_' + Date.now(),
+        type: 'mpu',
+        accountName: newPayment.accountName.trim(),
+        accountNumber: `••••${digits.slice(-4)}`,
+        maskedCardNumber: `•••• •••• •••• ${digits.slice(-4)}`,
+        cardExpiry: newPayment.cardExpiry,
+        isDefault: profile.paymentMethods.length === 0,
+      };
+      onUpdateProfile({
+        ...profile,
+        paymentMethods: [...profile.paymentMethods, created],
+      });
+    } else {
+      if (!newPayment.accountName || !newPayment.accountNumber) {
+        onAddToast('Incomplete Fields', 'Please enter account holder name and details.', 'warning');
+        return;
+      }
+      const created: PaymentMethod = {
+        id: 'pay_' + Date.now(),
+        type: newPayment.type,
+        accountName: newPayment.accountName,
+        accountNumber: newPayment.accountNumber,
+        isDefault: profile.paymentMethods.length === 0,
+      };
+      onUpdateProfile({
+        ...profile,
+        paymentMethods: [...profile.paymentMethods, created],
+      });
     }
-    const created: PaymentMethod = {
-      id: 'pay_' + Date.now(),
-      type: newPayment.type,
-      accountName: newPayment.accountName,
-      accountNumber: newPayment.accountNumber,
-      isDefault: profile.paymentMethods.length === 0,
-      maskedCardNumber: newPayment.type === 'mpu'
-        ? `•••• •••• •••• ${newPayment.accountNumber.slice(-4)}`
-        : undefined
-    };
-
-    onUpdateProfile({
-      ...profile,
-      paymentMethods: [...profile.paymentMethods, created]
-    });
-    setNewPayment({ type: 'kbzpay', accountName: '', accountNumber: '' });
+    setNewPayment({ type: 'kbzpay', accountName: '', accountNumber: '', cardExpiry: '' });
     setShowAddPayment(false);
     onAddToast('Payment Method Saved', 'Payment configuration linked successfully.', 'success');
   };
@@ -1090,14 +1128,21 @@ export default function UserProfileModal({
                       className="p-4 bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 rounded-xl space-y-3 overflow-hidden"
                     >
                       <h5 className="font-semibold text-xs text-sky-500 dark:text-sky-400 uppercase tracking-widest">Add Local Payment Options</h5>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className={`grid grid-cols-1 gap-3 ${newPayment.type === 'mpu' ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
                         <div>
                           <label id="payment-provider-label" className="block text-[10px] font-bold text-slate-500 uppercase">Provider Type</label>
                           <Select
                             size="sm"
                             aria-labelledby="payment-provider-label"
                             value={newPayment.type}
-                            onChange={(type) => setNewPayment({ ...newPayment, type })}
+                            onChange={(type) =>
+                              setNewPayment({
+                                ...newPayment,
+                                type,
+                                accountNumber: '',
+                                cardExpiry: '',
+                              })
+                            }
                             options={PAYMENT_PROVIDERS}
                             className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-slate-800 dark:text-white rounded-md"
                           />
@@ -1109,23 +1154,54 @@ export default function UserProfileModal({
                             placeholder="Kyaw Kyaw"
                             value={newPayment.accountName}
                             onChange={e => setNewPayment({ ...newPayment, accountName: e.target.value })}
-                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-md focus:outline-hidden"
+                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-lg focus:outline-hidden"
                             required
                           />
                         </div>
-                        <div>
+                        <div className={newPayment.type === 'mpu' ? 'sm:col-span-2' : undefined}>
                           <label className="block text-[10px] font-bold text-slate-500 uppercase">
-                            {newPayment.type === 'mpu' ? 'Card Number (16 digits)' : 'Associated Phone Number'}
+                            {newPayment.type === 'mpu' ? 'Card Number' : 'Associated Phone Number'}
                           </label>
                           <input
                             type="text"
-                            placeholder={newPayment.type === 'mpu' ? '1234567812345678' : '09971234567'}
+                            inputMode={newPayment.type === 'mpu' ? 'numeric' : undefined}
+                            placeholder={newPayment.type === 'mpu' ? '1234 5678 9012 3456' : '09971234567'}
                             value={newPayment.accountNumber}
-                            onChange={e => setNewPayment({ ...newPayment, accountNumber: e.target.value })}
-                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-xs text-slate-800 dark:text-white rounded-md focus:outline-hidden"
+                            onChange={e =>
+                              setNewPayment({
+                                ...newPayment,
+                                accountNumber:
+                                  newPayment.type === 'mpu'
+                                    ? formatCardNumberInput(e.target.value)
+                                    : e.target.value,
+                              })
+                            }
+                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-xs font-mono text-slate-800 dark:text-white rounded-lg focus:outline-hidden"
                             required
                           />
                         </div>
+                        {newPayment.type === 'mpu' ? (
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-500 uppercase">
+                              Expiry (MM/YY)
+                            </label>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="08/28"
+                              value={newPayment.cardExpiry}
+                              onChange={e =>
+                                setNewPayment({
+                                  ...newPayment,
+                                  cardExpiry: formatCardExpiryInput(e.target.value),
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] text-xs font-mono text-slate-800 dark:text-white rounded-lg focus:outline-hidden"
+                              required
+                            />
+                            <p className="mt-1 text-[10px] text-slate-400">CVV is not saved with linked methods.</p>
+                          </div>
+                        ) : null}
                       </div>
                       <div className="flex justify-end gap-2 pt-2">
                         <button
@@ -1226,6 +1302,7 @@ export default function UserProfileModal({
                           <h6 className="font-bold text-sm text-slate-800 dark:text-white leading-tight">{pay.accountName}</h6>
                           <p className="font-mono text-sm text-slate-700 dark:text-slate-200 mt-1">
                             {pay.type === 'mpu' ? pay.maskedCardNumber : pay.accountNumber}
+                            {pay.type === 'mpu' && pay.cardExpiry ? ` · ${pay.cardExpiry}` : ''}
                           </p>
                         </div>
 

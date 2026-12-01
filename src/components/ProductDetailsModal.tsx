@@ -45,11 +45,14 @@ interface ProductDetailsModalProps {
 }
 
 const chipClass = (selected: boolean) =>
-  `rounded-lg px-3 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+  `min-h-10 rounded-xl px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer ${
     selected
-      ? 'border-[#0284c7] bg-[#e0f2fe] text-[#0c4a6e] dark:bg-[#0c4a6e] dark:text-[#e0f2fe]'
-      : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-[#0284c7]/50'
+      ? 'border-[#0284c7] bg-[#0284c7]/[0.08] text-[#0f172a] dark:bg-[#0284c7]/20 dark:text-[#e7eef5]'
+      : 'border-black/[0.08] dark:border-white/12 text-[#475569] dark:text-[#94a3b8] hover:border-[#0284c7]/35 hover:text-[#0f172a] dark:hover:text-[#e7eef5]'
   }`;
+
+const sectionLabelClass =
+  'text-[11px] font-medium uppercase tracking-[0.14em] text-[#94a3b8] dark:text-[#64748b] mb-2.5';
 
 export default function ProductDetailsModal({
   item,
@@ -257,23 +260,30 @@ export default function ProductDetailsModal({
           initial={{ opacity: 0, y: 40, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.98 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 flex w-full max-w-5xl max-h-[min(94vh,100dvh)] flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/10 shadow-2xl"
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 flex w-full max-w-5xl max-h-[min(94vh,100dvh)] flex-col overflow-hidden rounded-t-[1.35rem] sm:rounded-2xl bg-white dark:bg-[#0B1220] border border-black/[0.06] dark:border-white/[0.08] shadow-market"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Mobile title bar */}
-          <div className="flex sm:hidden items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 px-4 py-3 pt-[max(0.875rem,env(safe-area-inset-top))]">
-            <h2
-              id="product-details-title"
-              className="font-display font-semibold text-base text-[#0f172a] dark:text-[#e7eef5] truncate"
-            >
-              {item.name}
-            </h2>
-            <div className="flex items-center gap-1 shrink-0">
+          <div className="flex sm:hidden items-center justify-between gap-3 border-b border-black/[0.05] dark:border-white/[0.07] px-4 py-3 pt-[max(0.875rem,env(safe-area-inset-top))] bg-mist/80 dark:bg-[#0B1220]/90 backdrop-blur-md">
+            <div className="min-w-0">
+              {item.brand ? (
+                <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#94a3b8] truncate">
+                  {item.brand}
+                </p>
+              ) : null}
+              <h2
+                id="product-details-title"
+                className="font-display font-medium text-[15px] text-[#0f172a] dark:text-[#e7eef5] truncate tracking-[-0.02em]"
+              >
+                {item.name}
+              </h2>
+            </div>
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => void shareProduct()}
-                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/5 text-[#94a3b8] hover:text-[#0f172a] dark:hover:text-white transition-colors cursor-pointer"
                 aria-label="Share product"
               >
                 <Share2 className="w-5 h-5" />
@@ -281,7 +291,7 @@ export default function ProductDetailsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/5 text-[#94a3b8] hover:text-[#0f172a] dark:hover:text-white transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -290,38 +300,57 @@ export default function ProductDetailsModal({
           </div>
 
           <div className="overflow-y-auto flex-1 min-h-0">
-            <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-              {/* Gallery */}
-              <div className="relative bg-[#e8f0f6] dark:bg-[#0a1018]">
+            <div className="grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
+              {/* Gallery — showroom stage */}
+              <div className="relative bg-linear-to-b from-[#eef2f6] via-[#e8edf2] to-[#e2e8ef] dark:from-[#121a24] dark:via-[#0e1620] dark:to-[#0a1018]">
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-30"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 65% 50% at 50% 40%, rgba(255,255,255,0.65), transparent 72%)',
+                  }}
+                  aria-hidden
+                />
                 <div className="hidden sm:flex absolute top-4 right-4 z-10 gap-2">
                   <button
                     type="button"
                     onClick={() => void shareProduct()}
-                    className="inline-flex p-2 rounded-full bg-white/90 dark:bg-[#121a24]/90 text-slate-500 hover:text-slate-800 dark:hover:text-white shadow-sm cursor-pointer"
+                    className="inline-flex p-2.5 rounded-full bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
                     aria-label="Share product"
                   >
-                    <Share2 className="w-5 h-5" />
+                    <Share2 className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="inline-flex p-2 rounded-full bg-white/90 dark:bg-[#121a24]/90 text-slate-500 hover:text-slate-800 dark:hover:text-white shadow-sm cursor-pointer"
+                    className="inline-flex p-2.5 rounded-full bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
                     aria-label="Close"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div className="relative aspect-[4/3] sm:aspect-square max-h-[46vh] sm:max-h-none">
-                  <ProductImage
-                    src={activeSrc}
-                    alt={
-                      activeColor
-                        ? `${item.name} — ${activeColor.label}`
-                        : item.name
-                    }
-                    className="h-full w-full object-contain p-6 sm:p-10"
-                  />
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={activeSrc}
+                      initial={{ opacity: 0.35, scale: 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0"
+                    >
+                      <ProductImage
+                        src={activeSrc}
+                        alt={
+                          activeColor
+                            ? `${item.name} — ${activeColor.label}`
+                            : item.name
+                        }
+                        className="h-full w-full object-contain p-7 sm:p-12"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                   {gallery.length > 1 && (
                     <>
                       <button
@@ -329,7 +358,7 @@ export default function ProductDetailsModal({
                         onClick={() =>
                           setActiveIndex((i) => (i - 1 + gallery.length) % gallery.length)
                         }
-                        className="hidden sm:inline-flex absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 dark:bg-[#121a24]/90 text-[#0f172a] dark:text-white shadow-sm cursor-pointer items-center justify-center"
+                        className="hidden sm:inline-flex absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/80 dark:bg-[#121a24]/80 text-[#0f172a] dark:text-white backdrop-blur-sm cursor-pointer items-center justify-center"
                         aria-label="Previous image"
                       >
                         <ChevronLeft className="w-4 h-4" />
@@ -337,7 +366,7 @@ export default function ProductDetailsModal({
                       <button
                         type="button"
                         onClick={() => setActiveIndex((i) => (i + 1) % gallery.length)}
-                        className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 dark:bg-[#121a24]/90 text-[#0f172a] dark:text-white shadow-sm cursor-pointer items-center justify-center"
+                        className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/80 dark:bg-[#121a24]/80 text-[#0f172a] dark:text-white backdrop-blur-sm cursor-pointer items-center justify-center"
                         aria-label="Next image"
                       >
                         <ChevronRight className="w-4 h-4" />
@@ -345,18 +374,17 @@ export default function ProductDetailsModal({
                     </>
                   )}
                   {out && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-[#0B1220]/35">
-                      <span className="rounded-full bg-[#0B1220]/80 px-4 py-1.5 text-sm font-semibold text-white">
+                    <span className="absolute inset-0 flex items-center justify-center bg-[#0B1220]/30">
+                      <span className="rounded-full bg-[#0B1220]/85 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white">
                         Sold out
                       </span>
                     </span>
                   )}
                 </div>
 
-                {/* Mobile: dots · Desktop: thumbs */}
                 {gallery.length > 1 && (
                   <>
-                    <div className="flex sm:hidden justify-center gap-1.5 pb-4">
+                    <div className="flex sm:hidden justify-center gap-1.5 pb-5">
                       {gallery.map((src, index) => (
                         <button
                           key={`${src}-dot-${index}`}
@@ -365,28 +393,28 @@ export default function ProductDetailsModal({
                           className={`h-1.5 rounded-full transition-all cursor-pointer ${
                             index === activeIndex
                               ? 'w-5 bg-[#0284c7]'
-                              : 'w-1.5 bg-slate-300 dark:bg-white/25'
+                              : 'w-1.5 bg-black/15 dark:bg-white/25'
                           }`}
                           aria-label={`View image ${index + 1}`}
                           aria-current={index === activeIndex}
                         />
                       ))}
                     </div>
-                    <div className="hidden sm:flex gap-2 overflow-x-auto px-5 pb-5 scrollbar-thin">
+                    <div className="hidden sm:flex gap-2 overflow-x-auto px-6 pb-6 scrollbar-thin">
                       {gallery.map((src, index) => (
                         <button
                           key={`${src}-${index}`}
                           type="button"
                           onClick={() => setActiveIndex(index)}
-                          className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-colors cursor-pointer bg-white/40 dark:bg-white/5 ${
+                          className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border transition-colors cursor-pointer bg-white/50 dark:bg-white/[0.04] ${
                             index === activeIndex
-                              ? 'border-[#0284c7]'
-                              : 'border-transparent opacity-80 hover:opacity-100'
+                              ? 'border-[#0284c7] ring-1 ring-[#0284c7]/25'
+                              : 'border-transparent opacity-70 hover:opacity-100'
                           }`}
                           aria-label={`View image ${index + 1}`}
                           aria-current={index === activeIndex}
                         >
-                          <ProductImage src={src} alt="" className="h-full w-full object-contain p-1" />
+                          <ProductImage src={src} alt="" className="h-full w-full object-contain p-1.5" />
                         </button>
                       ))}
                     </div>
@@ -395,13 +423,18 @@ export default function ProductDetailsModal({
               </div>
 
               {/* Config column */}
-              <div className="flex flex-col min-h-0">
-                <div className="flex-1 p-5 sm:p-6 lg:p-7 space-y-5 pb-4">
-                  <div className="hidden sm:block space-y-1">
-                    <h2 className="font-display font-semibold text-xl lg:text-2xl text-[#0f172a] dark:text-[#e7eef5] leading-tight">
+              <div className="flex flex-col min-h-0 bg-white dark:bg-[#0B1220]">
+                <div className="flex-1 p-5 sm:p-7 lg:p-8 space-y-6 pb-5">
+                  <div className="hidden sm:block space-y-2">
+                    {item.brand ? (
+                      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#94a3b8] dark:text-[#64748b]">
+                        {item.brand}
+                      </p>
+                    ) : null}
+                    <h2 className="font-display font-medium text-[1.65rem] lg:text-[1.85rem] text-[#0f172a] dark:text-[#e7eef5] leading-[1.15] tracking-[-0.025em]">
                       {item.name}
                     </h2>
-                    <p className="text-sm text-[#64748b] dark:text-[#8a9eb0]">
+                    <p className="pt-1 text-sm text-[#64748b] dark:text-[#8a9eb0]">
                       From{' '}
                       <span className="font-semibold tabular-nums text-[#0f172a] dark:text-[#e7eef5]">
                         {displayPrice.toLocaleString()} MMK
@@ -411,21 +444,21 @@ export default function ProductDetailsModal({
 
                   <div className="sm:hidden">
                     <p className="font-semibold tabular-nums text-[#0f172a] dark:text-[#e7eef5]">
-                      <span className="text-2xl tracking-tight">{displayPrice.toLocaleString()}</span>
-                      <span className="ml-1.5 text-xs font-medium text-[#64748b]">MMK</span>
+                      <span className="text-[1.65rem] tracking-tight">{displayPrice.toLocaleString()}</span>
+                      <span className="ml-1.5 text-xs font-medium text-[#94a3b8]">MMK</span>
                     </p>
                   </div>
 
                   {!out && low && (
-                    <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
-                      Only {item.stock} left in stock
+                    <p className="text-xs font-medium text-[#0284c7] dark:text-sky-400">
+                      Only {item.stock} left
                     </p>
                   )}
 
                   {/* Apple buy order: Model/size → Finish → Memory → Storage */}
                   {(isLaptop || isConfigurableTablet) && sizeOptions.length > 0 && (
                     <div>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-2">
+                      <h3 className={sectionLabelClass}>
                         Model
                         <span className="ml-2 normal-case tracking-normal font-medium text-[#0f172a] dark:text-[#e7eef5]">
                           {selectedSize || 'Choose your size'}
@@ -456,7 +489,7 @@ export default function ProductDetailsModal({
                       className={needsSizeFirst ? 'opacity-45 pointer-events-none' : undefined}
                       aria-disabled={needsSizeFirst ? true : undefined}
                     >
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-2">
+                      <h3 className={sectionLabelClass}>
                         {isLaptop || isConfigurableTablet ? 'Finish' : 'Color'}
                         <span className="ml-2 normal-case tracking-normal font-medium text-[#0f172a] dark:text-[#e7eef5]">
                           {needsSizeFirst
@@ -465,7 +498,7 @@ export default function ProductDetailsModal({
                         </span>
                       </h3>
                       <div
-                        className="flex flex-wrap gap-2.5"
+                        className="flex flex-wrap gap-3"
                         role="radiogroup"
                         aria-label={isLaptop || isConfigurableTablet ? 'Choose finish' : 'Choose color'}
                       >
@@ -481,10 +514,10 @@ export default function ProductDetailsModal({
                               title={color.label}
                               disabled={needsSizeFirst}
                               onClick={() => setSelectedColorId(color.id)}
-                              className={`relative h-8 w-8 rounded-full border-2 transition-shadow cursor-pointer disabled:cursor-not-allowed ${
+                              className={`relative h-9 w-9 rounded-full border transition-shadow cursor-pointer disabled:cursor-not-allowed ${
                                 selected
-                                  ? 'border-[#0284c7] shadow-[0_0_0_2px_rgba(2,132,199,0.25)]'
-                                  : 'border-slate-200 dark:border-white/20 hover:border-[#0284c7]/50'
+                                  ? 'border-[#0284c7] ring-2 ring-[#0284c7]/25 ring-offset-2 ring-offset-white dark:ring-offset-[#0B1220]'
+                                  : 'border-black/10 dark:border-white/20 hover:border-[#0284c7]/40'
                               }`}
                               style={{ backgroundColor: color.swatch }}
                             />
@@ -496,7 +529,7 @@ export default function ProductDetailsModal({
 
                   {isLaptop && (
                     <div>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-2">
+                      <h3 className={sectionLabelClass}>
                         Memory
                         <span className="ml-2 normal-case tracking-normal font-medium text-[#0f172a] dark:text-[#e7eef5]">
                           {selectedMemory || 'Select'}
@@ -524,7 +557,7 @@ export default function ProductDetailsModal({
 
                   {(isPhone || isLaptop || isConfigurableTablet) && (
                     <div>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-2">
+                      <h3 className={sectionLabelClass}>
                         Storage
                         <span className="ml-2 normal-case tracking-normal font-medium text-[#0f172a] dark:text-[#e7eef5]">
                           {selectedStorage || 'Select'}
@@ -555,12 +588,12 @@ export default function ProductDetailsModal({
                     </div>
                   )}
 
-                  {/* Secondary info below the fold */}
-                  <div className="pt-2 space-y-4 border-t border-slate-100 dark:border-white/8">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64748b] dark:text-[#8a9eb0]">
+                  {/* Secondary info — quiet showroom copy */}
+                  <div className="pt-3 space-y-5 border-t border-black/[0.05] dark:border-white/[0.07]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#64748b] dark:text-[#8a9eb0]">
                       {item.rating > 0 && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#0f172a] dark:text-[#e7eef5]">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 font-medium text-[#0f172a] dark:text-[#e7eef5]">
+                          <Star className="w-3.5 h-3.5 fill-[#0284c7] text-[#0284c7]" />
                           {item.rating.toFixed(1)}
                         </span>
                       )}
@@ -571,17 +604,13 @@ export default function ProductDetailsModal({
                           {item.availabilityZone}
                         </span>
                       )}
-                      {!out && !low && (
-                        <span>{item.stock} in stock</span>
-                      )}
+                      {!out && !low && <span>{item.stock} in stock</span>}
                     </div>
 
                     {item.description && (
                       <div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-1.5">
-                          About
-                        </h3>
-                        <p className="text-sm leading-relaxed text-[#334155] dark:text-[#cbd5e1]">
+                        <h3 className={sectionLabelClass}>About</h3>
+                        <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94a3b8]">
                           {item.description}
                         </p>
                       </div>
@@ -589,42 +618,40 @@ export default function ProductDetailsModal({
 
                     {item.featuresRestrictions?.length > 0 && (
                       <div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b] mb-1.5">
-                          Specs
-                        </h3>
-                        <div className="flex flex-wrap gap-1.5">
+                        <h3 className={sectionLabelClass}>Highlights</h3>
+                        <ul className="space-y-1.5">
                           {item.featuresRestrictions.map((feature) => (
-                            <span
+                            <li
                               key={feature}
-                              className="rounded-md bg-slate-100 dark:bg-white/5 px-2 py-1 text-[11px] font-medium text-[#475569] dark:text-slate-300"
+                              className="text-sm text-[#334155] dark:text-[#cbd5e1] leading-snug before:content-['·'] before:mr-2 before:text-[#0284c7]"
                             >
                               {feature}
-                            </span>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Sticky buy bar */}
-                <div className="sticky bottom-0 border-t border-slate-100 dark:border-white/10 bg-white/95 dark:bg-[#0B1220]/95 backdrop-blur-md px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                  <div className="flex items-center gap-2.5">
+                <div className="sticky bottom-0 border-t border-black/[0.05] dark:border-white/[0.07] bg-white/92 dark:bg-[#0B1220]/92 backdrop-blur-md px-4 sm:px-7 py-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
+                  <div className="flex items-center gap-3">
                     <div className="hidden sm:block min-w-0 flex-1">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-[#64748b]">
+                      <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#94a3b8]">
                         Total
                       </p>
                       <p className="font-semibold tabular-nums text-[#0f172a] dark:text-[#e7eef5] leading-tight truncate">
                         <span className="text-lg tracking-tight">{displayPrice.toLocaleString()}</span>
-                        <span className="ml-1 text-[10px] font-medium text-[#64748b]">MMK</span>
+                        <span className="ml-1.5 text-[10px] font-medium text-[#94a3b8]">MMK</span>
                       </p>
                     </div>
 
-                    <div className="flex items-center rounded-xl border border-[#0284c7]/12 dark:border-white/10 overflow-hidden h-11 bg-[#eef4f8]/70 dark:bg-[#0B1220]">
+                    <div className="flex items-center rounded-xl border border-black/[0.08] dark:border-white/10 overflow-hidden h-11 bg-mist/80 dark:bg-[#121a24]">
                       <button
                         type="button"
                         onClick={() => setQty((q) => Math.max(1, q - 1))}
-                        className="px-3.5 min-w-11 h-full text-[#64748b] hover:bg-[#e0f2fe]/60 font-medium cursor-pointer"
+                        className="px-3.5 min-w-11 h-full text-[#64748b] hover:bg-black/[0.03] dark:hover:bg-white/5 font-medium cursor-pointer"
                         aria-label="Decrease quantity"
                       >
                         −
@@ -634,7 +661,7 @@ export default function ProductDetailsModal({
                         type="button"
                         onClick={() => setQty((q) => Math.min(item.stock || 1, q + 1))}
                         disabled={out || qty >= item.stock}
-                        className="px-3.5 min-w-11 h-full text-[#64748b] hover:bg-[#e0f2fe]/60 font-medium disabled:opacity-40 cursor-pointer"
+                        className="px-3.5 min-w-11 h-full text-[#64748b] hover:bg-black/[0.03] dark:hover:bg-white/5 font-medium disabled:opacity-40 cursor-pointer"
                         aria-label="Increase quantity"
                       >
                         +
@@ -646,10 +673,10 @@ export default function ProductDetailsModal({
                       disabled={out}
                       onClick={handleAdd}
                       whileTap={out ? undefined : { scale: 0.97 }}
-                      className={`flex-1 sm:flex-none sm:min-w-[9.5rem] h-11 min-h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`flex-1 sm:flex-none sm:min-w-[10rem] h-11 min-h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         out
-                          ? 'bg-[#e8f0f6] dark:bg-[#1a242f] text-[#64748b]/50 cursor-not-allowed'
-                          : 'bg-[#0284c7] hover:bg-[#0ea5e9] text-white'
+                          ? 'bg-mist dark:bg-[#1a242f] text-[#94a3b8] cursor-not-allowed'
+                          : 'bg-[#0284c7] hover:bg-[#0369a1] text-white'
                       }`}
                     >
                       <ShoppingCart className="w-4 h-4 shrink-0" />

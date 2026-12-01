@@ -28,20 +28,20 @@
   body {
     font-family: var(--font-sans);
     @apply bg-mist text-[#0f172a] antialiased;
-    /* Flat showroom floor — no radial glow */
-    background-image: linear-gradient(180deg, #f8fafc 0%, #f4f6f8 100%);
-    background-attachment: fixed;
+    /* Quiet showroom floor — premium = calm surface, not glow */
+    background-color: #f4f6f8;
+    letter-spacing: -0.011em;
   }
 
   html.dark body {
     @apply bg-[#0B1220] text-[#e7eef5];
-    background-image: linear-gradient(180deg, #0d1524 0%, #0B1220 100%);
-    background-attachment: fixed;
+    background-color: #0B1220;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     font-optical-sizing: auto;
+    letter-spacing: -0.02em;
   }
 
   code, pre, .mono-text {

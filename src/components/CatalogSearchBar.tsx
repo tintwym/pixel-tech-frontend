@@ -173,10 +173,8 @@ export default function CatalogSearchBar({
             setPanelOpen(false);
           }
         }}
-        className={`w-full pl-11 pr-24 border border-[#0284c7]/15 dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] rounded-2xl text-sm placeholder:text-[#64748b]/60 focus:outline-hidden focus:ring-2 focus:ring-[#0ea5e9]/40 transition-[box-shadow,transform] ${
-          isHeader
-            ? 'py-2.5 shadow-sm focus:shadow-md focus:scale-[1.01]'
-            : 'py-3 bg-white/80'
+        className={`w-full pl-11 pr-24 border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] rounded-lg text-sm placeholder:text-[#64748b]/60 focus:outline-hidden focus:ring-2 focus:ring-[#0284c7]/25 transition-shadow ${
+          isHeader ? 'py-2.5' : 'py-3 bg-white/80'
         }`}
       />
 
@@ -224,16 +222,16 @@ export default function CatalogSearchBar({
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            className="absolute top-full left-0 right-0 mt-2 z-30 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121a24] shadow-2xl max-h-[min(28rem,70vh)] overflow-y-auto"
+            className="absolute top-full left-0 right-0 mt-2 z-30 overflow-hidden rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#121a24] shadow-market max-h-[min(28rem,70vh)] overflow-y-auto"
           >
             {!aiForQuery && (
               <button
                 type="button"
                 onClick={() => void askAi()}
                 disabled={trimmed.length < 2}
-                className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-sky-50 dark:hover:bg-sky-500/10 transition-colors cursor-pointer disabled:opacity-60 border-b border-slate-100 dark:border-white/5"
+                className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-mist dark:hover:bg-white/5 transition-colors cursor-pointer disabled:opacity-60 border-b border-black/[0.05] dark:border-white/5"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#0284c7] to-[#6366f1] text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0284c7] text-white">
                   <Sparkles className="h-3.5 w-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -255,7 +253,7 @@ export default function CatalogSearchBar({
                 className="flex items-center gap-2.5 px-3.5 py-3.5 text-sm text-[#64748b]"
                 role="status"
               >
-                <Loader2 className="h-4 w-4 animate-spin text-sky-500" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#0284c7]" />
                 Pixel AI is finding the best matches…
               </div>
             )}
@@ -278,7 +276,7 @@ export default function CatalogSearchBar({
             {aiForQuery?.status === 'done' && (
               <div>
                 <div className="flex items-start gap-2 px-3.5 pt-3.5 pb-2 border-b border-slate-100 dark:border-white/5">
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-500" />
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0284c7]" />
                   <p className="text-sm leading-relaxed text-[#334155] dark:text-slate-200">
                     {aiForQuery.summary || 'Here are the best matches from the catalog.'}
                   </p>
@@ -324,10 +322,10 @@ export default function CatalogSearchBar({
                         <button
                           type="button"
                           onClick={(e) => handleAdd(e, item)}
-                          className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold text-white cursor-pointer ${
+                          className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-white cursor-pointer ${
                             addedItems[item.id]
-                              ? 'bg-sky-600'
-                              : 'bg-[#0284c7] hover:bg-[#0ea5e9]'
+                              ? 'bg-[#0369a1]'
+                              : 'bg-[#0284c7] hover:bg-[#0369a1]'
                           }`}
                         >
                           {addedItems[item.id] ? (

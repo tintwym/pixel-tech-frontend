@@ -31,12 +31,12 @@ export default function QuickReorder({
       <div className="mb-4">
         <h3
           id="recently-purchased-title"
-          className="font-display font-semibold text-lg sm:text-xl text-[#0f172a] dark:text-[#e7eef5] tracking-tight"
+          className="font-display font-semibold text-lg sm:text-xl text-[#0f172a] dark:text-[#e7eef5] tracking-[-0.02em]"
         >
           Recently purchased
         </h3>
-        <p className="mt-0.5 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0]">
-          Quick picks from your past orders.
+        <p className="mt-1 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0]">
+          From your past orders.
         </p>
       </div>
 

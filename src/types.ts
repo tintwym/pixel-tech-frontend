@@ -110,6 +110,8 @@ export interface PaymentMethod {
   accountName: string;
   accountNumber: string; // or masked phone/card
   maskedCardNumber?: string;
+  /** MPU only — MM/YY. Never store CVV. */
+  cardExpiry?: string;
   isDefault: boolean;
 }
 
