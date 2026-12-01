@@ -308,6 +308,8 @@ export function resolveProductGallery(
   // Apple buy flow: Model/size first → then Finish. Size chosen → that size's finish pack only.
   if (selectedSize) {
     if (sizedColorUrls.length) return { colors, gallery: sizedColorUrls };
+    // Missing size-specific pack (e.g. Air 15") — still show same finish from available assets.
+    if (active.imageUrls.length) return { colors, gallery: active.imageUrls };
     return { colors, gallery: hero() };
   }
 

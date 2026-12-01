@@ -133,8 +133,12 @@ function mapApiProduct(
     /ipad-pro-size-select/i.test(localGallery[0] || '') &&
     apiGallery.length > 0 &&
     !/ipad-pro-size-select/i.test(apiGallery[0] || '');
+  // Prefer richer curated local gallery when API seed is thin (1 Unsplash vs full Cloudinary pack).
   const preferLocalGallery =
-    localGallery.length > 0 && (Boolean(opts?.viaLegacy) || apiHeroNeedsCurated);
+    localGallery.length > 0 &&
+    (Boolean(opts?.viaLegacy) ||
+      apiHeroNeedsCurated ||
+      localGallery.length > apiGallery.length);
   const imageUrls =
     preferLocalGallery
       ? localGallery
