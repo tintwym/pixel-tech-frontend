@@ -652,24 +652,16 @@ export default function GroceryCatalog({
                 aria-label={`View details for ${item.name}`}
                 className="group flex flex-col text-left cursor-pointer"
               >
-                <div className="relative aspect-[5/6] sm:aspect-square overflow-hidden rounded-2xl bg-linear-to-b from-[#eef2f6] to-[#e4e9ef] dark:from-[#121a24] dark:to-[#0a1018]">
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-35"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255,255,255,0.55), transparent 70%)',
-                    }}
-                    aria-hidden
-                  />
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#e8edf2] dark:bg-[#101820]">
                   <ProductImage
                     src={item.imageUrl}
                     alt={item.name}
-                    className={`absolute inset-0 h-full w-full object-contain p-5 sm:p-7 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] ${
-                      out ? 'opacity-35' : 'opacity-100'
+                    className={`absolute inset-0 h-full w-full object-cover object-center transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03] ${
+                      out ? 'opacity-40' : 'opacity-100'
                     }`}
                   />
                   {out && (
-                    <span className="absolute inset-x-0 bottom-4 flex justify-center">
+                    <span className="absolute inset-0 flex items-center justify-center bg-[#0f172a]/25">
                       <span className="rounded-full bg-[#0f172a]/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
                         Sold out
                       </span>

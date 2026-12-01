@@ -53,12 +53,13 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
     ? 'bg-linear-to-r from-black/55 via-black/15 to-transparent'
     : 'bg-linear-to-r from-[#f4f6f8]/90 via-[#f4f6f8]/35 to-transparent';
 
+  // Desktop crop: keep product denser on the right so wide screens don’t look stretched thin
   const imageFocal =
     slide.id === 'iphone-duo'
-      ? 'object-[center_38%]'
+      ? 'object-[72%_36%]'
       : slide.id === 'macbook-pro-m6'
-        ? 'object-[center_52%]'
-        : 'object-center';
+        ? 'object-[78%_48%]'
+        : 'object-[70%_center]';
 
   return (
     <section
@@ -72,7 +73,7 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}
     >
-      {/* Desktop — immersive plane, gently scaled so it feels premium not oversized */}
+      {/* Desktop — edge-to-edge fill, capped height (no letterbox scale) */}
       <div className="pointer-events-none absolute inset-0 z-0 hidden sm:block overflow-hidden">
         <AnimatePresence mode="sync" initial={false}>
           <motion.img
@@ -80,11 +81,11 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
             src={slide.imageUrl}
             alt=""
             aria-hidden
-            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0.2 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute inset-0 h-full w-full object-cover scale-[0.92] origin-center ${imageFocal}`}
+            transition={{ duration: reduceMotion ? 0.2 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className={`absolute inset-0 h-full w-full object-cover ${imageFocal}`}
             fetchPriority={index === 0 ? 'high' : 'auto'}
             draggable={false}
           />
@@ -92,8 +93,8 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         <div className={`absolute inset-0 ${desktopOverlay}`} aria-hidden />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:min-h-[58vh] lg:min-h-[64vh] sm:justify-end">
-        <div className="flex flex-col sm:pb-16 sm:pt-20 lg:pb-20">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col sm:h-[min(48vh,520px)] sm:min-h-[420px] sm:justify-end">
+        <div className="flex flex-col sm:pb-12 sm:pt-14 lg:pb-14">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${slide.id}-copy`}
@@ -101,7 +102,7 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto w-full max-w-xl px-5 pt-4 text-center sm:mx-0 sm:max-w-lg sm:px-10 sm:pt-0 sm:text-left lg:px-16"
+              className="mx-auto w-full max-w-xl px-5 pt-4 text-center sm:mx-0 sm:max-w-md sm:px-10 sm:pt-0 sm:text-left lg:px-14"
             >
               <p
                 className={`text-[10px] font-medium uppercase tracking-[0.22em] sm:text-[11px] ${kindClass}`}
@@ -109,28 +110,28 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
                 {slide.kind}
               </p>
               <h2
-                className={`mt-2.5 font-display text-[1.85rem] font-semibold leading-[1.08] tracking-[-0.02em] text-balance sm:mt-3 sm:text-[2.35rem] lg:text-[2.75rem] ${headlineClass}`}
+                className={`mt-2.5 font-display text-[1.85rem] font-semibold leading-[1.08] tracking-[-0.02em] text-balance sm:mt-3 sm:text-[2.1rem] lg:text-[2.35rem] ${headlineClass}`}
               >
                 {slide.headline}
               </h2>
               <p
-                className={`mx-auto mt-3 max-w-[18.5rem] text-[13px] leading-relaxed sm:mx-0 sm:mt-4 sm:max-w-sm sm:text-[15px] ${supportClass}`}
+                className={`mx-auto mt-3 max-w-[18.5rem] text-[13px] leading-relaxed sm:mx-0 sm:mt-3.5 sm:max-w-sm sm:text-[14px] ${supportClass}`}
               >
                 {slide.support}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:justify-start sm:gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-6 sm:justify-start sm:gap-3">
                 <button
                   type="button"
                   onClick={() => jumpToCatalog(slide.category)}
-                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#0284c7] px-6 py-2.5 text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-[#0369a1] cursor-pointer sm:min-h-11 sm:text-[14px]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#0284c7] px-6 py-2.5 text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-[#0369a1] cursor-pointer sm:min-h-10 sm:text-[14px]"
                 >
                   {slide.ctaLabel}
                 </button>
                 <button
                   type="button"
                   onClick={() => jumpToCatalog()}
-                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-5 py-2.5 text-[13px] font-medium tracking-wide transition-colors cursor-pointer sm:min-h-11 sm:text-[14px] ${outlineCta}`}
+                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-5 py-2.5 text-[13px] font-medium tracking-wide transition-colors cursor-pointer sm:min-h-10 sm:text-[14px] ${outlineCta}`}
                 >
                   Browse all
                   <ArrowDown className="h-3.5 w-3.5 opacity-70" />
@@ -210,7 +211,7 @@ export default function HeroCarousel({ slides = HERO_SLIDES }: { slides?: HeroSl
         </div>
 
         {count > 1 && (
-          <div className="absolute bottom-9 left-10 hidden items-center gap-2 sm:flex lg:left-16">
+          <div className="absolute bottom-6 left-10 hidden items-center gap-2 sm:flex lg:left-14">
             <button
               type="button"
               aria-label="Previous slide"
