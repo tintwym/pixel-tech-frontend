@@ -10,7 +10,7 @@
   --color-brand: #0284c7;
   --color-brand-bright: #0ea5e9;
   --color-brand-soft: #e0f2fe;
-  /* Cool showroom floor (less sky-wash than prior mist) */
+  /* Cool showroom floor */
   --color-mist: #f4f6f8;
   --color-ink: #0f172a;
   --color-ink-muted: #64748b;
@@ -28,17 +28,14 @@
   body {
     font-family: var(--font-sans);
     @apply bg-mist text-[#0f172a] antialiased;
-    background-image:
-      linear-gradient(180deg, #f8fafc 0%, #f4f6f8 42%, #eef2f6 100%),
-      radial-gradient(ellipse 70% 45% at 50% -8%, rgb(14 165 233 / 0.10), transparent 55%);
+    /* Flat showroom floor — no radial glow */
+    background-image: linear-gradient(180deg, #f8fafc 0%, #f4f6f8 100%);
     background-attachment: fixed;
   }
 
   html.dark body {
     @apply bg-[#0B1220] text-[#e7eef5];
-    background-image:
-      linear-gradient(180deg, #0d1524 0%, #0B1220 50%, #091018 100%),
-      radial-gradient(ellipse 60% 40% at 50% -10%, rgb(2 132 199 / 0.18), transparent 55%);
+    background-image: linear-gradient(180deg, #0d1524 0%, #0B1220 100%);
     background-attachment: fixed;
   }
 
@@ -57,28 +54,41 @@
 }
 
 @layer utilities {
+  /* Neutral elevation — drawers/modals only */
   .shadow-market {
     box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.04),
-      0 12px 32px -12px rgb(2 132 199 / 0.18);
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 16px 40px -16px rgb(15 23 42 / 0.18);
   }
 
   .shadow-market-hover {
     box-shadow:
       0 2px 4px rgb(15 23 42 / 0.06),
-      0 18px 40px -14px rgb(2 132 199 / 0.28);
+      0 20px 44px -14px rgb(15 23 42 / 0.22);
   }
 
   .dark .shadow-market {
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.4),
-      0 12px 28px -10px rgb(0 0 0 / 0.5);
+      0 16px 36px -12px rgb(0 0 0 / 0.55);
   }
 
   .dark .shadow-market-hover {
     box-shadow:
       0 2px 6px rgb(0 0 0 / 0.45),
-      0 20px 40px -12px rgb(14 165 233 / 0.2);
+      0 20px 40px -12px rgb(0 0 0 / 0.6);
+  }
+
+  .shadow-showroom {
+    box-shadow: 0 1px 0 rgb(15 23 42 / 0.06);
+  }
+
+  .dark .shadow-showroom {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .hairline {
+    @apply border-black/[0.06] dark:border-white/[0.08];
   }
 
   .text-balance {

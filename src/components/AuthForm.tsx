@@ -47,12 +47,12 @@ function FieldError({ message }: { message?: string }) {
 
 function fieldClass(hasError: boolean) {
   return [
-    'w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-slate-900 outline-hidden transition-shadow',
-    'placeholder:text-slate-400 dark:placeholder:text-slate-500',
-    'dark:bg-[#121a24] dark:text-white',
+    'w-full rounded-lg border bg-white px-3.5 py-3 text-sm text-[#0f172a] outline-hidden transition-shadow',
+    'placeholder:text-[#94a3b8] dark:placeholder:text-[#64748b]',
+    'dark:bg-[#121a24] dark:text-[#e7eef5]',
     hasError
       ? 'border-red-400/80 ring-2 ring-red-400/25 dark:border-red-500/70'
-      : 'border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 dark:border-white/10',
+      : 'border-black/[0.08] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 dark:border-white/10',
   ].join(' ');
 }
 
@@ -155,10 +155,10 @@ export default function AuthForm({
   return (
     <div>
       <div className={isPanel ? 'mb-4' : 'mb-5'}>
-        <h3 className="font-display text-lg font-bold text-slate-800 dark:text-white">
+        <h3 className="font-display text-lg font-semibold text-[#0f172a] dark:text-[#e7eef5]">
           {mode === 'login' ? 'Welcome back' : 'Join Pixel Tech'}
         </h3>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#64748b] dark:text-[#8a9eb0]">
           {mode === 'login'
             ? 'Sign in to sync your cart, orders, and delivery details.'
             : 'Create a free account — checkout and reorders stay easy.'}
@@ -166,7 +166,7 @@ export default function AuthForm({
       </div>
 
       <div
-        className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-white p-1 shadow-sm dark:bg-[#121a24]"
+        className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-[#f4f6f8] p-1 dark:bg-[#121a24]"
         role="tablist"
         aria-label="Account mode"
       >
@@ -183,10 +183,10 @@ export default function AuthForm({
               aria-selected={active}
               onClick={() => switchMode(tab.id)}
               className={[
-                'rounded-full py-2.5 text-sm font-semibold transition-colors cursor-pointer',
+                'rounded-md py-2.5 text-sm font-medium transition-colors cursor-pointer',
                 active
-                  ? 'bg-linear-to-br from-[#0284c7] to-[#0ea5e9] text-white shadow-md shadow-[#0284c7]/25'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white',
+                  ? 'bg-white text-[#0284c7] dark:bg-[#1a242f] dark:text-sky-300'
+                  : 'text-[#64748b] hover:text-[#0f172a] dark:text-[#8a9eb0] dark:hover:text-white',
               ].join(' ')}
             >
               {tab.label}
@@ -345,31 +345,31 @@ export default function AuthForm({
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-2 w-full rounded-xl bg-linear-to-br from-[#0284c7] to-[#0ea5e9] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#0284c7]/25 transition enabled:hover:brightness-105 disabled:opacity-60 cursor-pointer"
-        >
-          {isLoading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
-        </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="mt-2 w-full rounded-lg bg-[#0284c7] py-3.5 text-sm font-semibold text-white transition enabled:hover:bg-[#0ea5e9] disabled:opacity-60 cursor-pointer"
+            >
+              {isLoading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+            </button>
 
-        <button
-          type="button"
-          onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-          className="w-full py-2 text-sm font-bold text-sky-700 hover:text-sky-600 dark:text-sky-400 cursor-pointer"
-        >
-          {mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}
-        </button>
+            <button
+              type="button"
+              onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+              className="w-full py-2 text-sm font-medium text-[#0284c7] hover:text-[#0ea5e9] dark:text-sky-300 cursor-pointer"
+            >
+              {mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}
+            </button>
 
-        {onContinueAsGuest && (
-          <button
-            type="button"
-            onClick={onContinueAsGuest}
-            className="w-full py-2 text-sm font-semibold text-[#64748b] hover:text-[#0284c7] dark:text-[#8a9eb0] dark:hover:text-sky-300 cursor-pointer"
-          >
-            Continue as guest
-          </button>
-        )}
+            {onContinueAsGuest && (
+              <button
+                type="button"
+                onClick={onContinueAsGuest}
+                className="w-full py-2 text-sm font-medium text-[#64748b] hover:text-[#0284c7] dark:text-[#8a9eb0] dark:hover:text-sky-300 cursor-pointer"
+              >
+                Continue as guest
+              </button>
+            )}
       </form>
     </div>
   );

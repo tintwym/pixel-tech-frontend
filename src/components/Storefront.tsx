@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  MapPin, Home,
+  Home,
   LayoutGrid, UserRound, Truck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -867,7 +867,7 @@ export default function Storefront() {
   return (
     <>
       <ToastContainer toasts={toasts} onRemove={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
-<div className="min-h-screen pb-28 sm:pb-8 text-[#0f172a] dark:text-[#e7eef5] transition-colors duration-300">
+<div className="min-h-screen bg-mist dark:bg-[#0B1220] pb-24 sm:pb-8 text-[#0f172a] dark:text-[#e7eef5] transition-colors duration-300">
       <StorefrontHeader
         products={products}
         searchQuery={searchQuery}
@@ -902,29 +902,28 @@ export default function Storefront() {
       <HeroCarousel />
 
       {orders.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#0284c7]/15 dark:border-white/10 pb-5">
+        <section className="max-w-7xl mx-auto px-4 py-5">
+          <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
             <div>
-              <h3 className="font-display font-semibold text-lg text-[#0f172a] dark:text-[#e7eef5]">Your deliveries</h3>
-              <p className="text-sm text-[#64748b] dark:text-[#8a9eb0]">Track an active order anytime.</p>
+              <h3 className="font-display font-semibold text-base sm:text-lg text-[#0f172a] dark:text-[#e7eef5]">Your deliveries</h3>
+              <p className="text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0]">Track an active order anytime.</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {orders.map(o => (
-                <button
-                  key={o.id}
-                  onClick={() => setActiveTrackingOrder(o)}
-                  className="px-3 py-1.5 bg-white/80 dark:bg-[#121a24] hover:bg-white dark:hover:bg-[#1a242f] text-[#0f172a] dark:text-[#e7eef5] border border-[#0284c7]/15 dark:border-white/10 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
-                >
-                  <MapPin className="w-3.5 h-3.5 text-[#0ea5e9]" />
-                  <span>{o.id} · {o.status}</span>
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const trackable =
+                  orders.find((o) => o.status !== 'delivered' && o.status !== 'cancelled') ?? orders[0];
+                if (trackable) setActiveTrackingOrder(trackable);
+              }}
+              className="shrink-0 text-sm font-medium text-[#0284c7] dark:text-sky-300 hover:underline cursor-pointer"
+            >
+              Track order
+            </button>
           </div>
         </section>
       )}
 
-      <main className="max-w-7xl mx-auto px-4 pt-8 pb-28 sm:pb-20">
+      <main className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10 pb-24 sm:pb-20">
         <QuickReorder
           products={products}
           purchaseCounts={purchaseCounts}
@@ -958,7 +957,7 @@ export default function Storefront() {
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
-            className="fixed bottom-[5.5rem] sm:bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:max-w-xl z-999 rounded-2xl bg-[#0f172a]/95 backdrop-blur-md text-white p-4 shadow-market border border-white/10 flex flex-col sm:flex-row items-start sm:items-center gap-3"
+            className="fixed bottom-[4.75rem] sm:bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:max-w-xl z-999 rounded-xl bg-[#0f172a]/95 backdrop-blur-sm text-white p-4 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center gap-3"
           >
             <p className="text-xs text-white/80 leading-relaxed flex-1">
               We use your delivery details to fulfill orders and process local payments. By continuing, you agree to our privacy policy.
@@ -1158,10 +1157,10 @@ export default function Storefront() {
       />
 
       <nav
-        className="sm:hidden fixed bottom-3 inset-x-3 z-50 pb-[env(safe-area-inset-bottom)]"
+        className="sm:hidden fixed inset-x-0 bottom-0 z-50 border-t border-black/[0.06] dark:border-white/[0.08] bg-mist/95 dark:bg-[#0B1220]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
         aria-label="Primary"
       >
-        <div className="mx-auto flex max-w-md items-stretch justify-between gap-0.5 rounded-[1.85rem] border border-[#0284c7]/10 bg-white/90 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-[#121a24]/94 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div className="mx-auto flex max-w-md items-stretch justify-between px-2 pt-1.5 pb-1.5">
           {(
             [
               { id: 'home' as const, label: 'Home', icon: Home, onClick: goMobileHome },
@@ -1178,21 +1177,21 @@ export default function Storefront() {
                 type="button"
                 onClick={tab.onClick}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] px-1 py-1.5 transition-[color,background-color,transform] active:scale-[0.97] cursor-pointer ${
+                className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#e0f2fe] text-[#0284c7] dark:bg-sky-500/20 dark:text-sky-300'
+                    ? 'text-[#0284c7] dark:text-sky-300'
                     : 'text-[#64748b] hover:text-[#0284c7] dark:text-[#8a9eb0] dark:hover:text-sky-300'
                 }`}
               >
                 <span className="relative">
-                  <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={active ? 2.5 : 2} />
+                  <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={active ? 2.4 : 2} />
                   {tab.id === 'tracking' && activeDeliveryCount > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-[#0284c7] px-1 text-center text-[9px] font-bold leading-4 text-white ring-2 ring-white dark:ring-[#121a24]">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-md bg-[#0284c7] px-1 text-center text-[9px] font-bold leading-4 text-white">
                       {activeDeliveryCount > 99 ? '99+' : activeDeliveryCount}
                     </span>
                   )}
                 </span>
-                <span className={`text-[10px] leading-none tracking-tight ${active ? 'font-bold' : 'font-semibold'}`}>
+                <span className={`text-[10px] leading-none tracking-tight ${active ? 'font-semibold' : 'font-medium'}`}>
                   {tab.label}
                 </span>
               </button>

@@ -308,7 +308,7 @@ export default function GroceryCatalog({
   };
 
   const selectTriggerClass =
-    'w-full min-h-11 px-2.5 py-2.5 rounded-xl border border-[#0284c7]/12 dark:border-white/10 bg-white dark:bg-[#121a24] font-medium text-sm text-[#0f172a] dark:text-[#e7eef5] hover:border-[#0284c7]/30 dark:hover:border-white/20 transition-colors';
+    'w-full min-h-11 px-2.5 py-2.5 rounded-lg border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] font-medium text-sm text-[#0f172a] dark:text-[#e7eef5] hover:border-black/[0.14] dark:hover:border-white/20 transition-colors';
 
   const brandOptions = [
     { value: 'All Brands', label: 'Brand' },
@@ -347,12 +347,12 @@ export default function GroceryCatalog({
   }`;
 
   const toolbarSelectClass =
-    'min-w-[9.5rem] px-3 py-2.5 rounded-xl border border-[#0284c7]/12 dark:border-white/10 bg-white dark:bg-[#121a24] text-sm font-medium text-[#0f172a] dark:text-[#e7eef5] hover:border-[#0284c7]/30 dark:hover:border-white/20 transition-colors';
+    'min-w-[9.5rem] px-3 py-2.5 rounded-lg border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] text-sm font-medium text-[#0f172a] dark:text-[#e7eef5] hover:border-black/[0.14] dark:hover:border-white/20 transition-colors';
 
   return (
     <div id="catalog-section" className="space-y-5 sm:space-y-6 scroll-mt-28 md:scroll-mt-36">
       <div>
-        <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-tight">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-tight">
           Shop all
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0] text-balance">
@@ -376,8 +376,8 @@ export default function GroceryCatalog({
         )}
       </AnimatePresence>
 
-      {/* Showroom filter toolbar */}
-      <div className="rounded-2xl border border-black/[0.05] dark:border-white/8 bg-white/80 dark:bg-[#121a24]/70 backdrop-blur-sm px-3 py-3 sm:px-4 shadow-[0_1px_0_rgb(15_23_42/0.03)]">
+      {/* Showroom filter toolbar — hairline only, no card chrome */}
+      <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
         {/* Mobile: Brand full-width, then Category + more filters */}
         <div className="flex flex-col gap-2 md:hidden">
           <Select
@@ -404,10 +404,10 @@ export default function GroceryCatalog({
               type="button"
               id="filters-open-mobile"
               onClick={() => setFiltersOpen(true)}
-              className={`relative min-h-11 min-w-11 px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              className={`relative min-h-11 min-w-11 px-3 rounded-lg border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 sheetFiltersActive
-                  ? 'border-[#0284c7]/40 bg-[#e0f2fe]/70 text-[#0284c7] dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300'
-                  : 'border-[#0284c7]/12 dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] hover:border-[#0284c7]/30'
+                  ? 'border-[#0284c7]/35 bg-[#e0f2fe]/60 text-[#0284c7] dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300'
+                  : 'border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5]'
               }`}
               aria-label="More filters"
               aria-haspopup="dialog"
@@ -457,10 +457,10 @@ export default function GroceryCatalog({
             id="best-value-toggle"
             type="button"
             onClick={() => setOnlyBestValue(!onlyBestValue)}
-            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${
               onlyBestValue
-                ? 'bg-amber-400 border-amber-400 text-slate-950'
-                : 'bg-transparent border-[#0284c7]/12 dark:border-white/10 text-[#475569] dark:text-[#94a3b8] hover:border-[#0284c7]/30 hover:text-[#0f172a] dark:hover:text-[#e7eef5]'
+                ? 'bg-[#e0f2fe] border-[#0284c7]/30 text-[#0284c7] dark:bg-sky-500/15 dark:border-sky-400/40 dark:text-sky-300'
+                : 'bg-transparent border-black/[0.08] dark:border-white/10 text-[#475569] dark:text-[#94a3b8] hover:border-black/[0.14] hover:text-[#0f172a] dark:hover:text-[#e7eef5]'
             }`}
           >
             Best value
@@ -522,9 +522,9 @@ export default function GroceryCatalog({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="absolute inset-x-0 bottom-0 rounded-t-3xl border border-[#0284c7]/15 dark:border-white/10 bg-mist dark:bg-[#0B1220] shadow-market px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+5.5rem))]"
+              className="absolute inset-x-0 bottom-0 rounded-t-2xl border border-black/[0.06] dark:border-white/[0.08] bg-mist dark:bg-[#0B1220] px-4 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+5.5rem))]"
             >
-              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#0284c7]/25 dark:bg-white/20" aria-hidden />
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" aria-hidden />
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h3
                   id="mobile-filters-title"
@@ -535,7 +535,7 @@ export default function GroceryCatalog({
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(false)}
-                  className="p-2 rounded-xl text-[#64748b] hover:bg-white/70 dark:hover:bg-white/10 cursor-pointer"
+                  className="p-2 rounded-lg text-[#64748b] hover:bg-black/[0.04] dark:hover:bg-white/10 cursor-pointer"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -553,7 +553,7 @@ export default function GroceryCatalog({
                     value={selectedZone}
                     onChange={setSelectedZone}
                     options={zoneOptions}
-                    icon={<MapPin className="w-4 h-4 text-[#0ea5e9] shrink-0" />}
+                    icon={<MapPin className="w-4 h-4 text-[#0284c7] shrink-0" />}
                     className={selectTriggerClass}
                   />
                   <p className="text-xs text-[#64748b] dark:text-[#8a9eb0]">
@@ -564,9 +564,9 @@ export default function GroceryCatalog({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#0284c7]/15 dark:border-white/10 bg-white/80 dark:bg-[#121a24] px-3.5 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#121a24] px-3.5 py-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#0f172a] dark:text-[#e7eef5]">Best value</p>
+                    <p className="text-sm font-medium text-[#0f172a] dark:text-[#e7eef5]">Best value</p>
                     <p className="text-xs text-[#64748b] dark:text-[#8a9eb0]">
                       Lowest unit price in each category
                     </p>
@@ -578,7 +578,7 @@ export default function GroceryCatalog({
                     aria-checked={onlyBestValue}
                     onClick={() => setOnlyBestValue(!onlyBestValue)}
                     className={`relative h-7 w-12 rounded-full transition-colors cursor-pointer ${
-                      onlyBestValue ? 'bg-amber-400' : 'bg-[#cbd5e1] dark:bg-[#334155]'
+                      onlyBestValue ? 'bg-[#0284c7]' : 'bg-[#cbd5e1] dark:bg-[#334155]'
                     }`}
                   >
                     <span
@@ -597,14 +597,14 @@ export default function GroceryCatalog({
                     setSelectedZone('All Zones');
                     setOnlyBestValue(false);
                   }}
-                  className="flex-1 min-h-11 rounded-2xl border border-[#0284c7]/15 dark:border-white/10 text-sm font-semibold text-[#0f172a] dark:text-[#e7eef5] cursor-pointer"
+                  className="flex-1 min-h-11 rounded-lg border border-black/[0.08] dark:border-white/10 text-sm font-medium text-[#0f172a] dark:text-[#e7eef5] cursor-pointer"
                 >
                   Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(false)}
-                  className="flex-1 min-h-11 rounded-2xl bg-[#0284c7] hover:bg-[#0ea5e9] text-white text-sm font-semibold cursor-pointer transition-colors"
+                  className="flex-1 min-h-11 rounded-lg bg-[#0284c7] hover:bg-[#0ea5e9] text-white text-sm font-medium cursor-pointer transition-colors"
                 >
                   Done
                 </button>
@@ -631,7 +631,7 @@ export default function GroceryCatalog({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-8 sm:gap-y-12">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12">
           {filteredProducts.map((item, index) => {
             const out = item.stock === 0;
             const finishes = buildColorOptions(item.imageUrls?.length ? item.imageUrls : [item.imageUrl]);
@@ -641,28 +641,28 @@ export default function GroceryCatalog({
                 key={item.id}
                 type="button"
                 layout
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.35,
-                  delay: Math.min(index * 0.03, 0.2),
+                  duration: 0.3,
+                  delay: Math.min(index * 0.02, 0.12),
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onClick={() => setDetailsItem(item)}
                 aria-label={`View details for ${item.name}`}
                 className="group flex flex-col text-left cursor-pointer"
               >
-                <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-[#f3f5f7] dark:bg-[#101820] ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f4f6f8] dark:bg-[#101820]">
                   <ProductImage
                     src={item.imageUrl}
                     alt={item.name}
-                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
                       out ? 'opacity-40' : ''
                     }`}
                   />
                   {out && (
                     <span className="absolute inset-0 flex items-center justify-center bg-white/20 dark:bg-black/20">
-                      <span className="rounded-full bg-[#0f172a]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                      <span className="rounded-lg bg-[#0f172a]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
                         Sold out
                       </span>
                     </span>

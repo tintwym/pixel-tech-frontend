@@ -161,7 +161,7 @@ export default function StorefrontHeader({
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-mist/90 dark:bg-[#0B1220]/94 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/8 transition-colors pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 bg-mist/95 dark:bg-[#0B1220]/95 backdrop-blur-sm border-b border-black/[0.06] dark:border-white/[0.08] transition-colors pt-[env(safe-area-inset-top)]">
       {/* Row 1 — brand · search · utilities */}
       <div className="max-w-7xl mx-auto px-3 sm:px-5">
         <div className="h-14 sm:h-16 flex items-center gap-2 sm:gap-3">
@@ -170,7 +170,7 @@ export default function StorefrontHeader({
             onClick={onBrandClick}
             className="flex items-center gap-2 shrink-0 no-underline min-w-0 max-w-[46%] sm:max-w-none"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-[#0284c7] text-white flex items-center justify-center ring-1 ring-[#0284c7]/20 shadow-market shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0284c7] text-white flex items-center justify-center shrink-0">
               <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div className="min-w-0">
@@ -190,7 +190,7 @@ export default function StorefrontHeader({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
             <button
               type="button"
-              className="md:hidden inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl sm:rounded-2xl border border-[#0284c7]/15 dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] cursor-pointer"
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 cursor-pointer"
               aria-label={mobileSearchOpen ? 'Close search' : 'Search products'}
               aria-expanded={mobileSearchOpen}
               onClick={() => setMobileSearchOpen((v) => !v)}
@@ -198,21 +198,21 @@ export default function StorefrontHeader({
               {mobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
             </button>
 
-            <div className="hidden sm:flex items-center rounded-2xl border border-[#0284c7]/12 dark:border-white/10 bg-white/75 dark:bg-[#121a24]/90 p-0.5">
+            <div className="hidden sm:flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={onOpenOrders}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[0.85rem] px-2.5 text-[#0f172a] dark:text-[#e7eef5] hover:bg-[#e0f2fe]/80 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 title="Orders"
                 aria-label="View orders"
               >
-                <FileText className="w-4 h-4 text-[#0ea5e9]" />
-                <span className="hidden lg:inline text-xs font-semibold">Orders</span>
+                <FileText className="w-4 h-4 text-[#0284c7]" />
+                <span className="hidden lg:inline text-xs font-medium">Orders</span>
               </button>
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[0.85rem] text-[#64748b] dark:text-[#8a9eb0] hover:bg-[#e0f2fe]/80 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label={themeLabel}
                 title={themeLabel}
               >
@@ -228,12 +228,12 @@ export default function StorefrontHeader({
                 type="button"
                 id="notif-toggle-btn"
                 onClick={onOpenNotifications}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-[0.85rem] text-[#64748b] dark:text-[#8a9eb0] hover:bg-[#e0f2fe]/80 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label="Open notifications"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifications > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#c45c26] rounded-full" />
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#0284c7] rounded-full" />
                 )}
               </button>
             </div>
@@ -242,8 +242,8 @@ export default function StorefrontHeader({
               type="button"
               id="cart-toggle-btn"
               onClick={onOpenCart}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex h-9 sm:h-9 items-center gap-1.5 rounded-xl sm:rounded-2xl bg-[#0284c7] px-2.5 sm:px-3.5 text-white font-semibold hover:bg-[#0ea5e9] transition-colors relative cursor-pointer shadow-market"
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284c7] px-2.5 sm:px-3.5 text-white font-medium hover:bg-[#0ea5e9] transition-colors relative cursor-pointer"
               aria-label="View shopping cart"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -255,7 +255,7 @@ export default function StorefrontHeader({
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
-                    className="absolute -top-1.5 -right-1.5 sm:static sm:ml-0.5 min-w-5 h-5 px-1.5 bg-white text-[#0284c7] text-[10px] font-bold rounded-full inline-flex items-center justify-center"
+                    className="absolute -top-1.5 -right-1.5 sm:static sm:ml-0.5 min-w-5 h-5 px-1.5 bg-white text-[#0284c7] text-[10px] font-bold rounded-md inline-flex items-center justify-center"
                   >
                     {cartCount > 99 ? '99+' : cartCount}
                   </motion.span>
@@ -277,7 +277,7 @@ export default function StorefrontHeader({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-2xl border border-[#0284c7]/20 bg-white dark:bg-[#121a24] px-3 text-[#0f172a] dark:text-[#e7eef5] text-xs font-semibold hover:bg-white dark:hover:bg-[#1a242f] transition-colors cursor-pointer"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] dark:border-white/10 px-3 text-[#0f172a] dark:text-[#e7eef5] text-xs font-medium hover:bg-black/[0.03] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label="Sign in or create account"
               >
                 <LogIn className="w-4 h-4" />

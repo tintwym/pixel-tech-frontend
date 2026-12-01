@@ -61,7 +61,7 @@ function AccordionRow({
 }) {
   const open = openId === id;
   return (
-    <div className="border-b border-[#0284c7]/10 dark:border-white/10 last:border-b-0">
+    <div className="border-b border-black/[0.06] dark:border-white/[0.08] last:border-b-0">
       <button
         type="button"
         aria-expanded={open}
@@ -253,10 +253,10 @@ export default function MobileProfilePanel({
 
   const fieldClass = (hasError?: boolean) =>
     [
-      'w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-[#0f172a] outline-hidden dark:bg-[#0B1220] dark:text-[#e7eef5]',
+      'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#0f172a] outline-hidden dark:bg-[#0B1220] dark:text-[#e7eef5]',
       hasError
         ? 'border-red-400 ring-2 ring-red-400/25'
-        : 'border-[#0284c7]/15 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/25 dark:border-white/10',
+        : 'border-black/[0.08] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 dark:border-white/10',
     ].join(' ');
 
   return (
@@ -280,7 +280,7 @@ export default function MobileProfilePanel({
         <p className="text-sm text-[#64748b] dark:text-[#8a9eb0]">{profile.email}</p>
       </div>
 
-      <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#121a24] border border-[#0284c7]/10 dark:border-white/10">
+      <div className="overflow-hidden rounded-xl bg-white dark:bg-[#121a24] border border-black/[0.06] dark:border-white/[0.08]">
         <AccordionRow
           id="account"
           openId={openId}
@@ -292,9 +292,9 @@ export default function MobileProfilePanel({
             type="button"
             onClick={onToggleTheme}
             aria-label={themeLabel}
-            className="w-full flex items-center gap-3 rounded-xl border border-[#0284c7]/12 dark:border-white/10 bg-mist dark:bg-[#0B1220] px-3 py-2.5 text-left cursor-pointer"
+            className="w-full flex items-center gap-3 rounded-lg px-1 py-2 text-left cursor-pointer"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white dark:bg-[#121a24] border border-[#0284c7]/10 dark:border-white/10">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f4f6f8] dark:bg-[#0B1220]">
               {themePref === 'system' ? (
                 <Monitor className="w-4 h-4 text-[#0284c7]" />
               ) : isDarkMode ? (
@@ -469,10 +469,10 @@ export default function MobileProfilePanel({
               {profile.addresses.map((addr) => (
                 <div
                   key={addr.id}
-                  className={`rounded-xl border p-3 ${
+                  className={`rounded-lg border p-3 ${
                     addr.isDefault
-                      ? 'border-[#0284c7] bg-[#e0f2fe]/40 dark:bg-sky-950/20'
-                      : 'border-[#0284c7]/10 dark:border-white/10'
+                      ? 'border-l-2 border-l-[#0284c7] border-black/[0.06] dark:border-white/[0.08] bg-[#f8fafc] dark:bg-[#0B1220]'
+                      : 'border-black/[0.06] dark:border-white/[0.08]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -592,10 +592,10 @@ export default function MobileProfilePanel({
               {profile.paymentMethods.map((pay) => (
                 <div
                   key={pay.id}
-                  className={`rounded-xl border p-3 ${
+                  className={`rounded-lg border p-3 ${
                     pay.isDefault
-                      ? 'border-[#0284c7] bg-[#e0f2fe]/40 dark:bg-sky-950/20'
-                      : 'border-[#0284c7]/10 dark:border-white/10'
+                      ? 'border-l-2 border-l-[#0284c7] border-black/[0.06] dark:border-white/[0.08] bg-[#f8fafc] dark:bg-[#0B1220]'
+                      : 'border-black/[0.06] dark:border-white/[0.08]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -642,7 +642,7 @@ export default function MobileProfilePanel({
         <button
           type="button"
           onClick={onOpenOrders}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-black/[0.03] dark:active:bg-white/5 border-t border-[#0284c7]/10 dark:border-white/10"
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-black/[0.03] dark:active:bg-white/5 border-t border-black/[0.06] dark:border-white/[0.08]"
         >
           <Package className="w-5 h-5 text-[#0284c7] shrink-0" />
           <span className="flex-1 text-sm font-medium text-[#0f172a] dark:text-[#e7eef5]">
@@ -653,7 +653,7 @@ export default function MobileProfilePanel({
         <button
           type="button"
           onClick={onOpenNotifications}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-black/[0.03] dark:active:bg-white/5 border-t border-[#0284c7]/10 dark:border-white/10"
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-black/[0.03] dark:active:bg-white/5 border-t border-black/[0.06] dark:border-white/[0.08]"
         >
           <Bell className="w-5 h-5 text-[#0284c7] shrink-0" />
           <span className="flex-1 text-sm font-medium text-[#0f172a] dark:text-[#e7eef5]">
