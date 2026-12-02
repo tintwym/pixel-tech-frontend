@@ -347,16 +347,21 @@ export default function GroceryCatalog({
   }`;
 
   const toolbarSelectClass =
-    'min-w-[9.5rem] px-3 py-2.5 rounded-lg border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] text-sm font-medium text-[#0f172a] dark:text-[#e7eef5] hover:border-black/[0.14] dark:hover:border-white/20 transition-colors';
+    'showroom-control min-w-[9.5rem] px-3.5 py-2.5';
 
   return (
-    <div id="catalog-section" className="space-y-5 sm:space-y-6 scroll-mt-28 md:scroll-mt-36">
-      <div>
-        <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-[-0.02em]">
-          Shop all
-        </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0] text-balance max-w-md">
-          Curated electronics for Yangon — newest first.
+    <div id="catalog-section" className="space-y-5 sm:space-y-7 md:space-y-8 scroll-mt-28 md:scroll-mt-36">
+      <div className="md:flex md:items-end md:justify-between md:gap-8">
+        <div>
+          <h2 className="font-display text-[1.65rem] sm:text-[2rem] md:text-[2.15rem] font-semibold text-[#0f172a] dark:text-[#e7eef5] tracking-[-0.02em]">
+            Shop all
+          </h2>
+          <p className="mt-1.5 text-xs sm:text-sm text-[#64748b] dark:text-[#8a9eb0] text-balance max-w-md">
+            Curated electronics for Yangon — newest first.
+          </p>
+        </div>
+        <p className="mt-3 hidden md:block text-xs font-medium tabular-nums text-[#94a3b8] dark:text-[#64748b]">
+          {resultCountLabel}
         </p>
       </div>
 
@@ -377,8 +382,8 @@ export default function GroceryCatalog({
       </AnimatePresence>
 
       {/* Showroom filter toolbar — hairline only, no card chrome */}
-      <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
-        {/* Mobile: Brand full-width, then Category + more filters */}
+      <div className="border-b border-black/[0.05] dark:border-white/[0.07] pb-4 md:pb-5">
+        {/* Mobile: Brand full-width, then Category + more filters — left for mobile pass */}
         <div className="flex flex-col gap-2 md:hidden">
           <Select
             id="brand-select-mobile"
@@ -421,16 +426,16 @@ export default function GroceryCatalog({
           </div>
         </div>
 
-        {/* Desktop: full-width Brand · Category · Zone · Best value · count/clear */}
-        <div className="hidden md:flex flex-wrap items-center gap-2">
+        {/* Desktop/tablet: quieter filter rail */}
+        <div className="hidden md:flex flex-wrap items-center gap-2.5 lg:gap-3">
           <Select
             id="brand-select"
             aria-label="Brand"
             value={selectedBrand}
             onChange={setSelectedBrand}
             options={desktopBrandOptions}
-            icon={<Tag className="w-4 h-4 text-[#0284c7] shrink-0" />}
-            className={`${toolbarSelectClass} min-w-[11rem] font-semibold`}
+            icon={<Tag className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />}
+            className={`${toolbarSelectClass} min-w-[10.5rem] lg:min-w-[12rem]`}
           />
 
           <Select
@@ -439,8 +444,8 @@ export default function GroceryCatalog({
             value={selectedCategory}
             onChange={setSelectedCategory}
             options={desktopCategoryOptions}
-            icon={<LayoutGrid className="w-4 h-4 text-[#64748b] shrink-0" />}
-            className={`${toolbarSelectClass} min-w-[11rem] text-[#475569] dark:text-[#94a3b8]`}
+            icon={<LayoutGrid className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />}
+            className={`${toolbarSelectClass} min-w-[10.5rem] lg:min-w-[12rem] text-[#475569] dark:text-[#94a3b8]`}
           />
 
           <Select
@@ -449,37 +454,32 @@ export default function GroceryCatalog({
             value={selectedZone}
             onChange={setSelectedZone}
             options={zoneOptions}
-            icon={<MapPin className="w-4 h-4 text-[#64748b] shrink-0" />}
-            className={`${toolbarSelectClass} min-w-[10.5rem] text-[#475569] dark:text-[#94a3b8]`}
+            icon={<MapPin className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />}
+            className={`${toolbarSelectClass} min-w-[10rem] text-[#475569] dark:text-[#94a3b8]`}
           />
 
           <button
             id="best-value-toggle"
             type="button"
             onClick={() => setOnlyBestValue(!onlyBestValue)}
-            className={`px-3.5 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
               onlyBestValue
-                ? 'bg-[#e0f2fe] border-[#0284c7]/30 text-[#0284c7] dark:bg-sky-500/15 dark:border-sky-400/40 dark:text-sky-300'
-                : 'bg-transparent border-black/[0.08] dark:border-white/10 text-[#475569] dark:text-[#94a3b8] hover:border-black/[0.14] hover:text-[#0f172a] dark:hover:text-[#e7eef5]'
+                ? 'bg-[#0284c7]/10 text-[#0284c7] dark:bg-[#0284c7]/20 dark:text-sky-300'
+                : 'text-[#64748b] dark:text-[#94a3b8] hover:bg-black/[0.03] hover:text-[#0f172a] dark:hover:bg-white/5 dark:hover:text-[#e7eef5]'
             }`}
           >
             Best value
           </button>
 
-          <div className="ml-auto flex items-center gap-3 pl-2">
-            <p className="text-xs font-medium tabular-nums text-[#64748b] dark:text-[#8a9eb0]">
-              {resultCountLabel}
-            </p>
-            {filtersActive && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-xs font-semibold text-[#0284c7] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          {filtersActive && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="ml-auto text-xs font-semibold text-[#0284c7] dark:text-sky-400 hover:underline cursor-pointer"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
 
         {/* Mobile count + clear */}
@@ -652,11 +652,11 @@ export default function GroceryCatalog({
                 aria-label={`View details for ${item.name}`}
                 className="group flex flex-col text-left cursor-pointer"
               >
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#e8edf2] dark:bg-[#101820]">
+                <div className="showroom-stage relative aspect-square">
                   <ProductImage
                     src={item.imageUrl}
                     alt={item.name}
-                    className={`absolute inset-0 h-full w-full object-cover object-center transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03] ${
+                    className={`absolute inset-0 h-full w-full object-cover object-center transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:scale-[1.035] group-focus-visible:scale-[1.03] ${
                       out ? 'opacity-40' : 'opacity-100'
                     }`}
                   />
@@ -669,13 +669,13 @@ export default function GroceryCatalog({
                   )}
                 </div>
 
-                <div className="mt-4 sm:mt-5 flex flex-1 flex-col gap-1">
+                <div className="mt-4 sm:mt-5 md:mt-6 flex flex-1 flex-col gap-1">
                   {item.brand ? (
                     <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-[#94a3b8] dark:text-[#64748b]">
                       {item.brand}
                     </p>
                   ) : null}
-                  <h3 className="font-display text-[14px] sm:text-[16px] font-medium text-[#0f172a] dark:text-[#e7eef5] leading-[1.25] line-clamp-2 tracking-[-0.02em]">
+                  <h3 className="font-display text-[14px] sm:text-[16px] md:text-[17px] font-medium text-[#0f172a] dark:text-[#e7eef5] leading-[1.25] line-clamp-2 tracking-[-0.02em]">
                     {item.name}
                   </h3>
                   <p
@@ -685,7 +685,7 @@ export default function GroceryCatalog({
                         : 'text-[#0f172a] dark:text-[#e7eef5]'
                     }`}
                   >
-                    <span className="text-[14px] sm:text-[15px] font-semibold tracking-tight">
+                    <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold tracking-tight">
                       {item.price.toLocaleString()}
                     </span>
                     <span className="ml-1.5 text-[10px] font-medium tracking-wide text-[#94a3b8]">

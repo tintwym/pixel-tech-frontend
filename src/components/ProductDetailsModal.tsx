@@ -45,7 +45,7 @@ interface ProductDetailsModalProps {
 }
 
 const chipClass = (selected: boolean) =>
-  `min-h-10 rounded-xl px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer ${
+  `min-h-10 md:min-h-11 rounded-xl px-3.5 md:px-4 py-2 text-xs md:text-[13px] font-medium border transition-colors cursor-pointer ${
     selected
       ? 'border-[#0284c7] bg-[#0284c7]/[0.08] text-[#0f172a] dark:bg-[#0284c7]/20 dark:text-[#e7eef5]'
       : 'border-black/[0.08] dark:border-white/12 text-[#475569] dark:text-[#94a3b8] hover:border-[#0284c7]/35 hover:text-[#0f172a] dark:hover:text-[#e7eef5]'
@@ -261,7 +261,7 @@ export default function ProductDetailsModal({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.98 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 flex w-full max-w-5xl max-h-[min(94vh,100dvh)] flex-col overflow-hidden rounded-t-[1.35rem] sm:rounded-2xl bg-white dark:bg-[#0B1220] border border-black/[0.06] dark:border-white/[0.08] shadow-market"
+          className="relative z-10 flex w-full max-w-5xl lg:max-w-6xl max-h-[min(94vh,100dvh)] flex-col overflow-hidden rounded-t-[1.35rem] sm:rounded-2xl bg-white dark:bg-[#0B1220] border border-black/[0.05] dark:border-white/[0.07] shadow-market"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Mobile title bar */}
@@ -315,7 +315,7 @@ export default function ProductDetailsModal({
                   <button
                     type="button"
                     onClick={() => void shareProduct()}
-                    className="inline-flex p-2.5 rounded-full bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
+                    className="inline-flex p-2.5 rounded-xl bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
                     aria-label="Share product"
                   >
                     <Share2 className="w-4 h-4" />
@@ -323,7 +323,7 @@ export default function ProductDetailsModal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="inline-flex p-2.5 rounded-full bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
+                    className="inline-flex p-2.5 rounded-xl bg-white/85 dark:bg-[#121a24]/85 text-[#64748b] hover:text-[#0f172a] dark:hover:text-white backdrop-blur-sm cursor-pointer"
                     aria-label="Close"
                   >
                     <X className="w-4 h-4" />
@@ -347,7 +347,7 @@ export default function ProductDetailsModal({
                             ? `${item.name} — ${activeColor.label}`
                             : item.name
                         }
-                        className="h-full w-full object-contain p-7 sm:p-12"
+                        className="h-full w-full object-contain p-7 sm:p-10 md:p-12 lg:p-14"
                       />
                     </motion.div>
                   </AnimatePresence>
@@ -647,7 +647,7 @@ export default function ProductDetailsModal({
                       </p>
                     </div>
 
-                    <div className="flex items-center rounded-xl border border-black/[0.08] dark:border-white/10 overflow-hidden h-11 bg-mist/80 dark:bg-[#121a24]">
+                    <div className="flex items-center rounded-xl border border-black/[0.08] dark:border-white/10 overflow-hidden h-11 md:h-12 bg-mist/80 dark:bg-[#121a24]">
                       <button
                         type="button"
                         onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -673,7 +673,7 @@ export default function ProductDetailsModal({
                       disabled={out}
                       onClick={handleAdd}
                       whileTap={out ? undefined : { scale: 0.97 }}
-                      className={`flex-1 sm:flex-none sm:min-w-[10rem] h-11 min-h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`flex-1 sm:flex-none sm:min-w-[10rem] h-11 md:h-12 min-h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         out
                           ? 'bg-mist dark:bg-[#1a242f] text-[#94a3b8] cursor-not-allowed'
                           : 'bg-[#0284c7] hover:bg-[#0369a1] text-white'

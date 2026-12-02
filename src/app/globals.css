@@ -14,6 +14,9 @@
   --color-mist: #f4f6f8;
   --color-ink: #0f172a;
   --color-ink-muted: #64748b;
+  /* Shared showroom radii — desktop/tablet language */
+  --radius-control: 0.75rem; /* 12px ≈ xl */
+  --radius-stage: 1rem; /* 16px ≈ 2xl */
 }
 
 @layer base {
@@ -102,5 +105,16 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Desktop/tablet showroom control surface */
+  .showroom-control {
+    @apply rounded-xl border border-black/[0.07] dark:border-white/10 bg-white/80 dark:bg-[#121a24]/80
+      text-sm font-medium text-[#0f172a] dark:text-[#e7eef5]
+      hover:border-black/[0.12] dark:hover:border-white/18 transition-colors;
+  }
+
+  .showroom-stage {
+    @apply rounded-2xl bg-[#e8edf2] dark:bg-[#121a24] overflow-hidden;
   }
 }

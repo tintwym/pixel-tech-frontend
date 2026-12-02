@@ -161,36 +161,36 @@ export default function StorefrontHeader({
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-mist/95 dark:bg-[#0B1220]/95 backdrop-blur-sm border-b border-black/[0.06] dark:border-white/[0.08] transition-colors pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 bg-mist/95 dark:bg-[#0B1220]/95 backdrop-blur-md border-b border-black/[0.05] dark:border-white/[0.07] transition-colors pt-[env(safe-area-inset-top)]">
       {/* Row 1 — brand · search · utilities */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-5">
-        <div className="h-14 sm:h-16 flex items-center gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 md:px-6">
+        <div className="h-14 sm:h-16 md:h-[4.25rem] flex items-center gap-2 sm:gap-3 md:gap-4">
           <Link
             href="/"
             onClick={onBrandClick}
-            className="flex items-center gap-2 shrink-0 no-underline min-w-0 max-w-[46%] sm:max-w-none"
+            className="flex items-center gap-2.5 shrink-0 no-underline min-w-0 max-w-[46%] sm:max-w-none"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0284c7] text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl bg-[#0284c7] text-white flex items-center justify-center shrink-0">
               <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-display font-semibold text-[1rem] sm:text-[1.35rem] tracking-[-0.02em] leading-none text-[#0f172a] dark:text-[#e7eef5] truncate">
+              <h1 className="font-display font-semibold text-[1rem] sm:text-[1.35rem] md:text-[1.45rem] tracking-[-0.02em] leading-none text-[#0f172a] dark:text-[#e7eef5] truncate">
                 Pixel Tech
               </h1>
-              <span className="hidden sm:block text-[10px] font-medium tracking-[0.12em] uppercase text-[#64748b] dark:text-[#8a9eb0] mt-1 truncate">
+              <span className="hidden sm:block text-[10px] font-medium tracking-[0.14em] uppercase text-[#64748b] dark:text-[#8a9eb0] mt-1 truncate">
                 Yangon
               </span>
             </div>
           </Link>
 
-          <div className="hidden md:block flex-1 min-w-0 max-w-xl mx-auto px-2">
+          <div className="hidden md:block flex-1 min-w-0 max-w-xl mx-auto px-3 lg:px-4">
             {searchBar}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
             <button
               type="button"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 cursor-pointer"
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 cursor-pointer"
               aria-label={mobileSearchOpen ? 'Close search' : 'Search products'}
               aria-expanded={mobileSearchOpen}
               onClick={() => setMobileSearchOpen((v) => !v)}
@@ -198,11 +198,11 @@ export default function StorefrontHeader({
               {mobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
             </button>
 
-            <div className="hidden sm:flex items-center gap-0.5">
+            <div className="hidden sm:flex items-center gap-0.5 md:gap-1">
               <button
                 type="button"
                 onClick={onOpenOrders}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="inline-flex h-9 md:h-10 items-center gap-1.5 rounded-xl px-2.5 md:px-3 text-[#0f172a] dark:text-[#e7eef5] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 title="Orders"
                 aria-label="View orders"
               >
@@ -212,7 +212,7 @@ export default function StorefrontHeader({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-xl text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label={themeLabel}
                 title={themeLabel}
               >
@@ -228,7 +228,7 @@ export default function StorefrontHeader({
                 type="button"
                 id="notif-toggle-btn"
                 onClick={onOpenNotifications}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="relative inline-flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-xl text-[#64748b] dark:text-[#8a9eb0] hover:bg-black/[0.04] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label="Open notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -243,7 +243,7 @@ export default function StorefrontHeader({
               id="cart-toggle-btn"
               onClick={onOpenCart}
               whileTap={{ scale: 0.98 }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284c7] px-2.5 sm:px-3.5 text-white font-medium hover:bg-[#0369a1] transition-colors relative cursor-pointer"
+              className="inline-flex h-9 md:h-10 items-center gap-1.5 rounded-xl bg-[#0284c7] px-2.5 sm:px-3.5 md:px-4 text-white font-medium hover:bg-[#0369a1] transition-colors relative cursor-pointer"
               aria-label="View shopping cart"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -255,7 +255,7 @@ export default function StorefrontHeader({
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
-                    className="absolute -top-1.5 -right-1.5 sm:static sm:ml-0.5 min-w-5 h-5 px-1.5 bg-white text-[#0284c7] text-[10px] font-bold rounded-md inline-flex items-center justify-center"
+                    className="absolute -top-1.5 -right-1.5 sm:static sm:ml-0.5 min-w-5 h-5 px-1.5 bg-white text-[#0284c7] text-[10px] font-bold rounded-lg inline-flex items-center justify-center"
                   >
                     {cartCount > 99 ? '99+' : cartCount}
                   </motion.span>
@@ -277,7 +277,7 @@ export default function StorefrontHeader({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] dark:border-white/10 px-3 text-[#0f172a] dark:text-[#e7eef5] text-xs font-medium hover:bg-black/[0.03] dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="hidden sm:inline-flex h-9 md:h-10 items-center gap-1.5 rounded-xl border border-black/[0.08] dark:border-white/10 px-3 md:px-3.5 text-[#0f172a] dark:text-[#e7eef5] text-xs font-medium hover:bg-black/[0.03] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label="Sign in or create account"
               >
                 <LogIn className="w-4 h-4" />
@@ -303,27 +303,27 @@ export default function StorefrontHeader({
         </AnimatePresence>
       </div>
 
-      {/* Row 2 — department rail */}
+      {/* Row 2 — department rail (tablet+) */}
       <nav
-        className="hidden md:block border-t border-[#0284c7]/8 dark:border-white/6"
+        className="hidden md:block border-t border-black/[0.04] dark:border-white/[0.06]"
         aria-label="Shop by department"
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-5">
-          <div className="flex items-center gap-0.5 h-11 overflow-x-auto no-scrollbar">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 md:px-6">
+          <div className="flex items-center gap-1 h-12 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => selectDepartment('All Categories')}
-              className={`relative px-3.5 h-full text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`relative px-4 h-full text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === 'All Categories'
                   ? 'text-[#0284c7] dark:text-sky-300'
-                  : 'text-[#475569] dark:text-[#94a3b8] hover:text-[#0284c7] dark:hover:text-sky-300'
+                  : 'text-[#64748b] dark:text-[#94a3b8] hover:text-[#0284c7] dark:hover:text-sky-300'
               }`}
             >
               All
               {selectedCategory === 'All Categories' && (
                 <motion.span
                   layoutId="dept-underline"
-                  className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#0284c7] dark:bg-sky-400"
+                  className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#0284c7] dark:bg-sky-400"
                 />
               )}
             </button>
@@ -334,17 +334,17 @@ export default function StorefrontHeader({
                   key={category}
                   type="button"
                   onClick={() => selectDepartment(category)}
-                  className={`relative px-3.5 h-full text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative px-4 h-full text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? 'text-[#0284c7] dark:text-sky-300'
-                      : 'text-[#475569] dark:text-[#94a3b8] hover:text-[#0284c7] dark:hover:text-sky-300'
+                      : 'text-[#64748b] dark:text-[#94a3b8] hover:text-[#0284c7] dark:hover:text-sky-300'
                   }`}
                 >
                   {label}
                   {active && (
                     <motion.span
                       layoutId="dept-underline"
-                      className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#0284c7] dark:bg-sky-400"
+                      className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#0284c7] dark:bg-sky-400"
                     />
                   )}
                 </button>

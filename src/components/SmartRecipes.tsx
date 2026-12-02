@@ -145,10 +145,10 @@ export default function SmartRecipes({
   };
 
   return (
-    <section className="mt-16 pt-10 border-t border-[#0284c7]/12 dark:border-white/10">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+    <section className="mt-14 md:mt-16 pt-8 md:pt-10 border-t border-black/[0.05] dark:border-white/[0.07]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h3 className="font-display font-semibold text-lg sm:text-xl tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5]">
+          <h3 className="font-display font-semibold text-lg sm:text-xl md:text-[1.35rem] tracking-[-0.02em] text-[#0f172a] dark:text-[#e7eef5]">
             Smart bundles
           </h3>
           <p className="mt-1 text-sm text-[#64748b] dark:text-[#8a9eb0]">
@@ -160,7 +160,7 @@ export default function SmartRecipes({
           type="button"
           onClick={refreshRecipes}
           disabled={loading || cartItemNames.length === 0}
-          className="px-4 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
         >
           {loading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -228,7 +228,7 @@ export default function SmartRecipes({
             {recipes.map((recipe, idx) => (
               <div
                 key={idx}
-                className="bg-white dark:bg-[#121a24] rounded-xl border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col justify-between"
+                className="bg-white/90 dark:bg-[#121a24]/90 rounded-2xl border border-black/[0.05] dark:border-white/[0.07] p-5 md:p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -315,7 +315,7 @@ export default function SmartRecipes({
                 {recipe.suggestedAddOns.length > 0 && (
                   <button
                     onClick={() => handleAddAllMissing(recipe.suggestedAddOns)}
-                    className="w-full mt-2 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full mt-2 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add available add-ons</span>

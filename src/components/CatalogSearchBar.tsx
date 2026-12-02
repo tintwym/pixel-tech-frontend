@@ -173,8 +173,8 @@ export default function CatalogSearchBar({
             setPanelOpen(false);
           }
         }}
-        className={`w-full pl-11 pr-24 border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] rounded-lg text-sm placeholder:text-[#64748b]/60 focus:outline-hidden focus:ring-2 focus:ring-[#0284c7]/25 transition-shadow ${
-          isHeader ? 'py-2.5' : 'py-3 bg-white/80'
+        className={`w-full pl-11 pr-24 border border-black/[0.07] dark:border-white/10 bg-white dark:bg-[#121a24] text-[#0f172a] dark:text-[#e7eef5] rounded-xl text-sm placeholder:text-[#64748b]/60 focus:outline-hidden focus:ring-2 focus:ring-[#0284c7]/20 transition-shadow ${
+          isHeader ? 'py-2.5 md:py-3' : 'py-3 bg-white/80'
         }`}
       />
 
